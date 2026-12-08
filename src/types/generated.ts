@@ -68,4 +68,5 @@ export class HelperInputs {
   declare branch_name?: string;
   declare commit_message?: string;
   declare match_comment_paths?: string;
+  declare payload?: string;
 }

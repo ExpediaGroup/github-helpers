@@ -271,6 +271,8 @@ Additionally, the following parameters can be used for additional control over t
 ### [initiate-deployment](.github/workflows/deployments.yml#L12)
 
 - Creates a new in-progress Github "deployment" for a commit. More information on Github deployment events can be found [here](https://docs.github.com/en/rest/reference/repos#deployments)
+- Pass `payload` as a JSON string to store data on the deployment at creation time, which can be read back later from the deployment (e.g. via `listDeployments`).
+    - example: `payload: '{"id":"abc123"}'`
 
 ### [is-user-core-member](.github/workflows/is-user-core-member.yml)
 

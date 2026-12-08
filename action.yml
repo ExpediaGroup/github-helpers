@@ -170,6 +170,9 @@ inputs:
   match_comment_paths:
     description: 'Enable comment path matching for check-merge-safety. When enabled, reads paths from a specially formatted PR comment to determine if the branch needs rebasing.'
     required: false
+  payload:
+    description: 'A JSON string to set as the deployment payload'
+    required: false
 outputs:
   output:
     description: 'The output of the helper'
