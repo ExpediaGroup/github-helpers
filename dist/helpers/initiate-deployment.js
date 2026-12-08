@@ -38,13 +38,16 @@ var initiateDeployment = async ({
   description,
   target_url,
   context: context2 = DEFAULT_PIPELINE_STATUS,
-  merge_queue_enabled
+  merge_queue_enabled,
+  payload
 }) => {
+  const deploymentPayload = payload ? { payload: parsePayload(payload) } : {};
   const { data } = await octokit.repos.createDeployment({
     ref: sha,
     environment,
     auto_merge: false,
     required_contexts: [],
+    ...deploymentPayload,
     ...context.repo
   });
   const deployment_id = "ref" in data ? data.id : undefined;
@@ -70,9 +73,16 @@ var initiateDeployment = async ({
     }));
   }
 };
+var parsePayload = (payload) => {
+  try {
+    return JSON.parse(payload);
+  } catch {
+    throw new Error(`payload input must be valid JSON: ${payload}`);
+  }
+};
 export {
   InitiateDeployment,
   initiateDeployment
 };
 
-//# debugId=202D8C8651E7297864756E2164756E21
+//# debugId=ADC54BDB9EE5A44F64756E2164756E21

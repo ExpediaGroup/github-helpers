@@ -28,6 +28,7 @@ export class InitiateDeployment extends HelperInputs {
   declare target_url?: string;
   declare context?: string;
   declare merge_queue_enabled?: string;
+  declare payload?: string;
 }
 
 export const initiateDeployment = async ({
@@ -38,13 +39,16 @@ export const initiateDeployment = async ({
   description,
   target_url,
   context = DEFAULT_PIPELINE_STATUS,
-  merge_queue_enabled
+  merge_queue_enabled,
+  payload
 }: InitiateDeployment) => {
+  const deploymentPayload = payload ? { payload: parsePayload(payload) } : {};
   const { data } = await octokit.repos.createDeployment({
     ref: sha,
     environment,
     auto_merge: false,
     required_contexts: [],
+    ...deploymentPayload,
     ...githubContext.repo
   });
   const deployment_id = 'ref' in data ? data.id : undefined;
@@ -71,5 +75,13 @@ export const initiateDeployment = async ({
         ...githubContext.repo
       })
     );
+  }
+};
+
+const parsePayload = (payload: string) => {
+  try {
+    return JSON.parse(payload) as Record<string, unknown> | string;
+  } catch {
+    throw new Error(`payload input must be valid JSON: ${payload}`);
   }
 };

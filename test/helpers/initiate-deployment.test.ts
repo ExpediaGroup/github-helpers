@@ -11,7 +11,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-import { describe, it, expect, Mock } from 'bun:test';
+import { describe, it, expect, beforeEach, mock, Mock } from 'bun:test';
 import { setupMocks } from '../setup';
 
 setupMocks();
@@ -36,6 +36,10 @@ describe('initiateDeployment', () => {
   const target_url = 'url';
   const auto_merge = false;
 
+  beforeEach(() => {
+    mock.clearAllMocks();
+  });
+
   it('should handle non merge queue case', async () => {
     await initiateDeployment({
       sha,
@@ -59,6 +63,45 @@ describe('initiateDeployment', () => {
       ...context.repo
     });
     expect(octokit.repos.listBranches).not.toHaveBeenCalled();
+    expect((octokit.repos.createDeployment as unknown as Mock<any>).mock.calls[0]?.[0]).not.toHaveProperty('payload');
+  });
+
+  it('should set the deployment payload when provided', async () => {
+    await initiateDeployment({
+      sha,
+      environment,
+      description,
+      target_url,
+      payload: '{"id":"abc123","nested":{"count":1}}'
+    });
+
+    expect(octokit.repos.createDeployment).toHaveBeenCalledWith({
+      ref: sha,
+      environment,
+      auto_merge,
+      required_contexts: [],
+      payload: { id: 'abc123', nested: { count: 1 } },
+      ...context.repo
+    });
+    expect(octokit.repos.createDeploymentStatus).toHaveBeenCalledWith({
+      state: 'in_progress',
+      deployment_id,
+      description,
+      target_url,
+      ...context.repo
+    });
+  });
+
+  it('should throw and not create a deployment when payload is invalid JSON', async () => {
+    await expect(
+      initiateDeployment({
+        sha,
+        environment,
+        payload: 'not json'
+      })
+    ).rejects.toThrow('payload input must be valid JSON: not json');
+
+    expect(octokit.repos.createDeployment).not.toHaveBeenCalled();
   });
 
   it('should handle merge queue case', async () => {
