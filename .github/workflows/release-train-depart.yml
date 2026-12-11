@@ -1,17 +1,32 @@
 name: Release Train Depart
 
 on:
-  workflow_dispatch:
+  workflow_call:
+    inputs:
+      train_state:
+        description: The JSON state returned by release-train-prepare
+        required: true
+        type: string
+      spinnaker_url:
+        description: A base URL for Spinnaker executions
+        required: false
+        type: string
+      runner:
+        description: The runner label
+        required: false
+        type: string
+        default: ubuntu-latest
+    secrets:
+      slack_token:
+        required: true
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
+  depart:
+    runs-on: ${{ inputs.runner }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - uses: ./
+      - uses: ExpediaGroup/github-helpers@v1
         with:
           helper: release-train-depart
-          train_state: '{"shouldDeploy":false}'
-          slack_token: placeholder
+          train_state: ${{ inputs.train_state }}
+          slack_token: ${{ secrets.slack_token }}
+          spinnaker_url: ${{ inputs.spinnaker_url }}

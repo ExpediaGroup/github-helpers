@@ -379,13 +379,27 @@ Additionally, the following parameters can be used for additional control over t
 - Opens the train channel, invites the passengers and `sre_agent_slack_id`, and creates the production deployment with the channel in its payload.
 - Returns `shouldDeploy`, `version`, `previousSha`, `description`, `slackChannel`, `passengers`, `pendingPrs` and `pendingShas`.
 
-### [release-train-depart](.github/workflows/release-train-depart.yml)
+### [release-train-depart](.github/workflows/release-train-depart-helper.yml)
 
 - Takes the `train_state` returned by `release-train-prepare`, announces the departure in the train channel, and marks each pending PR as departed or queued behind the next train.
 
 ## Release train workflows
 
-`release-train-arrived.yml` and `release-train-crashed.yml` are reusable `workflow_call` workflows built on the helpers above. The caller supplies the triggers; the workflow marks the deployment, posts to the train channel, requests the analysis, dispatches the next train and, for arrived, archives the channel after `archive_delay_minutes`.
+`release-train-arrived.yml`, `release-train-crashed.yml` and `release-train-depart.yml` are reusable `workflow_call` workflows built on the helpers above. The caller supplies the triggers; the arrived and crashed workflows mark the deployment, post to the train channel, request the analysis, dispatch the next train and, for arrived, archive the channel after `archive_delay_minutes`.
+
+`release-train-depart.yml` takes the `train_state` from `release-train-prepare`, so a repo can trigger its own pipeline and then call it as a dependent job:
+
+```yaml
+jobs:
+    depart:
+        needs: deploy
+        uses: ExpediaGroup/github-helpers/.github/workflows/release-train-depart.yml@v1
+        secrets:
+            slack_token: ${{ secrets.SLACK_BOT_TOKEN }}
+        with:
+            train_state: ${{ needs.deploy.outputs.train_state }}
+            spinnaker_url: https://spinnaker.example.com/#/applications/my-app/executions
+```
 
 The calling job needs `contents: write` and `deployments: write`, and passes `slack_token`:
 
