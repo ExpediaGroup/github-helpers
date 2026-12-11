@@ -305,6 +305,8 @@ Additionally, the following parameters can be used for additional control over t
 
 ### [notify-pipeline-complete](.github/workflows/notify-pipeline-complete.yml)
 
+> Deprecated. Use `release-train-candidates`, `release-train-comment` and `dispatch-release-train` instead, driven by the prod pipeline's `pipeline_complete` success and failure dispatch stages.
+
 - Sets a "pipeline" commit status to green for all open PRs
 - Pass `state` (e.g. `failure`) to report a state other than `success` on the deployment and commit statuses. Defaults to `success`.
 - Pass `sha` to mark the deployment for that commit instead of the newest deployment in the environment. Commit statuses are still set on open PRs (or merge queue commits when `merge_queue_enabled` is `true`).
@@ -346,6 +348,29 @@ Additionally, the following parameters can be used for additional control over t
 
 -
 - Updates the result of a previous PR check tied to a commit status.
+
+### [release-train-candidates](.github/workflows/release-train-candidates.yml)
+
+- Reports whether a release train may leave, and the pending commits and PRs since the last one.
+- Returns JSON with `trainAhead` (`arrived`, `running`, `crashed` or `stalled`), `lastTriggeredSha`, `minutesSinceDeparture`, `slackChannel`, `pendingShas`, `pendingPrs` and `commitsInReverseChronologicalOrder`.
+- Pass `max_train_duration_hours` to change how long a train may run before it counts as `stalled`. Defaults to `3`.
+
+### [release-train-comment](.github/workflows/release-train-comment.yml)
+
+- Creates or updates the release train status comment on a pull request.
+- Pass `mode: update` to update an existing comment without creating one.
+
+### [release-train-slack](.github/workflows/release-train-slack.yml)
+
+- Manages the Slack channel for a release train. Requires a `slack_token` bot token.
+- `operation: open` creates `<channel_prefix>-<repo>-<sha>`, looks up each PR author's Slack user and invites them and `sre_agent_slack_id`. Returns JSON with `channel` and `passengers`.
+- `operation: announce` posts the departure message, passengers, `spinnaker_url` and the changes link.
+- `operation: analysis` posts `analysis_prompt`, substituting `{sha}`, `{short_sha}`, `{repo}` and `{sre_agent_slack_id}`.
+- `operation: post` posts `text`. `operation: archive` archives the channel.
+
+### [dispatch-release-train](.github/workflows/dispatch-release-train.yml)
+
+- Sends a repository dispatch event so the next release train leaves. Pass `event_type` to change the event. Defaults to `release_train`.
 
 ## Legal
 

@@ -11,6 +11,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+import * as core from '@actions/core';
 import { DEFAULT_PIPELINE_DESCRIPTION, DEFAULT_PIPELINE_STATUS, PRODUCTION_ENVIRONMENT } from '../constants';
 import { DeploymentState, PipelineState } from '../types/github';
 import { HelperInputs } from '../types/generated';
@@ -38,6 +39,9 @@ export const notifyPipelineComplete = async ({
   state = 'success',
   sha
 }: NotifyPipelineComplete) => {
+  core.warning(
+    'notify-pipeline-complete is deprecated and will be removed in a future major version. Use the release-train-arrived and release-train-crashed dispatch stages with release-train-comment instead.'
+  );
   const { data: deployments } = await octokit.repos.listDeployments({
     sha,
     environment,

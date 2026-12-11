@@ -173,6 +173,54 @@ inputs:
   payload:
     description: 'A JSON string to set as the deployment payload'
     required: false
+  slack_token:
+    description: 'A Slack bot token used to manage release train channels'
+    required: false
+  slack_team_id:
+    description: 'The Slack team id used when creating release train channels'
+    required: false
+  sre_agent_slack_id:
+    description: 'The Slack user id of the agent that analyzes releases'
+    required: false
+  analysis_prompt:
+    description: 'The analysis request posted to a release train channel. Supports {sha}, {short_sha}, {repo} and {sre_agent_slack_id}'
+    required: false
+  channel:
+    description: 'A Slack channel id'
+    required: false
+  channel_prefix:
+    description: 'The prefix of release train Slack channel names'
+    required: false
+  operation:
+    description: 'The operation a multi-step helper should perform'
+    required: false
+  pr_numbers:
+    description: 'A JSON list of pull request numbers'
+    required: false
+  passengers:
+    description: 'A JSON list of release train passengers'
+    required: false
+  text:
+    description: 'The text to post to a channel'
+    required: false
+  marker:
+    description: 'A hidden marker used to find an existing comment'
+    required: false
+  mode:
+    description: 'How a comment helper should write: upsert or update'
+    required: false
+  event_type:
+    description: 'The repository dispatch event type'
+    required: false
+  spinnaker_url:
+    description: 'A base URL for Spinnaker executions'
+    required: false
+  previous_sha:
+    description: 'The commit of the previous release train'
+    required: false
+  max_train_duration_hours:
+    description: 'How long a release train may run before it is considered stalled'
+    required: false
 outputs:
   output:
     description: 'The output of the helper'
