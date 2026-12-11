@@ -14,8 +14,7 @@ limitations under the License.
 import * as core from '@actions/core';
 import { context } from '@actions/github';
 import { HelperInputs } from '../types/generated';
-import { ReleaseTrainPassenger } from '../utils/release-train';
-import { announceTrain, archiveChannel, openChannel, postToChannel, requestAnalysis } from '../utils/release-train-slack';
+import { archiveChannel, openChannel, postToChannel, requestAnalysis } from '../utils/release-train-slack';
 
 export class ReleaseTrainSlack extends HelperInputs {
   operation = '';
@@ -23,14 +22,11 @@ export class ReleaseTrainSlack extends HelperInputs {
   declare channel?: string;
   declare channel_prefix?: string;
   declare sha?: string;
-  declare previous_sha?: string;
   declare pr_numbers?: string;
-  declare passengers?: string;
   declare slack_team_id?: string;
   declare sre_agent_slack_id?: string;
   declare analysis_prompt?: string;
   declare text?: string;
-  declare spinnaker_url?: string;
 }
 
 export const releaseTrainSlack = async (inputs: ReleaseTrainSlack): Promise<string> => {
@@ -47,16 +43,6 @@ export const releaseTrainSlack = async (inputs: ReleaseTrainSlack): Promise<stri
       });
       return JSON.stringify(result);
     }
-    case 'announce':
-      await announceTrain({
-        token: inputs.slack_token,
-        channel: inputs.channel ?? '',
-        sha: inputs.sha ?? '',
-        previousSha: inputs.previous_sha,
-        passengers: JSON.parse(inputs.passengers || '[]') as ReleaseTrainPassenger[],
-        spinnakerUrl: inputs.spinnaker_url
-      });
-      return '';
     case 'analysis':
       await requestAnalysis({
         token: inputs.slack_token,

@@ -3,24 +3,24 @@ import"../main-97aqbx24.js";
 import"../main-6sabwhac.js";
 import"../main-rbsrtm83.js";
 import {
-  updateTrainStatusIfPresent
-} from "../main-xem9t7a9.js";
-import {
   announceTrain
 } from "../main-y8zjywxc.js";
 import {
   shortSha
 } from "../main-zwt6bf5w.js";
 import {
+  updateTrainStatusIfPresent
+} from "../main-xem9t7a9.js";
+import {
   HelperInputs
 } from "../main-d5wrnkmf.js";
 
-// src/helpers/release-train-announce.ts
-class ReleaseTrainAnnounce extends HelperInputs {
+// src/helpers/release-train-depart.ts
+class ReleaseTrainDepart extends HelperInputs {
   train_state = "";
   slack_token = "";
 }
-var releaseTrainAnnounce = async ({ train_state, slack_token, spinnaker_url }) => {
+var releaseTrainDepart = async ({ train_state, slack_token, spinnaker_url }) => {
   const state = JSON.parse(train_state);
   if (!state.shouldDeploy)
     return "";
@@ -41,8 +41,8 @@ var releaseTrainAnnounce = async ({ train_state, slack_token, spinnaker_url }) =
   return "";
 };
 export {
-  ReleaseTrainAnnounce,
-  releaseTrainAnnounce
+  ReleaseTrainDepart,
+  releaseTrainDepart
 };
 
-//# debugId=92FD02CD94CEA86F64756E2164756E21
+//# debugId=BC8250C04EA9007364756E2164756E21

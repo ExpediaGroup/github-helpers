@@ -16,7 +16,7 @@ import { shortSha } from '../utils/release-train';
 import { updateTrainStatusIfPresent } from '../utils/release-train-comment';
 import { announceTrain } from '../utils/release-train-slack';
 
-export class ReleaseTrainAnnounce extends HelperInputs {
+export class ReleaseTrainDepart extends HelperInputs {
   train_state = '';
   slack_token = '';
   declare spinnaker_url?: string;
@@ -33,7 +33,7 @@ type TrainState = {
   pendingShas: string[];
 };
 
-export const releaseTrainAnnounce = async ({ train_state, slack_token, spinnaker_url }: ReleaseTrainAnnounce) => {
+export const releaseTrainDepart = async ({ train_state, slack_token, spinnaker_url }: ReleaseTrainDepart) => {
   const state = JSON.parse(train_state) as TrainState;
   if (!state.shouldDeploy) return '';
 

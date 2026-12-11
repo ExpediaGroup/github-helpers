@@ -1,4 +1,4 @@
-name: Release Train Announce
+name: Release Train Depart
 
 on:
   workflow_dispatch:
@@ -12,6 +12,6 @@ jobs:
 
       - uses: ./
         with:
-          helper: release-train-announce
+          helper: release-train-depart
           train_state: '{"shouldDeploy":false}'
           slack_token: placeholder

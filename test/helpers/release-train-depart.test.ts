@@ -16,7 +16,7 @@ import { setupMocks } from '../setup';
 
 setupMocks();
 
-const { releaseTrainAnnounce } = await import('../../src/helpers/release-train-announce');
+const { releaseTrainDepart } = await import('../../src/helpers/release-train-depart');
 const { octokit } = await import('../../src/octokit');
 
 const state = {
@@ -35,7 +35,7 @@ const state = {
   pendingShas: ['sha-1', 'sha-2', 'sha-3']
 };
 
-describe('release-train-announce', () => {
+describe('release-train-depart', () => {
   beforeEach(() => {
     mock.clearAllMocks();
     (octokit.issues.listComments as unknown as Mock<any>).mockImplementation(async () => ({
@@ -44,7 +44,7 @@ describe('release-train-announce', () => {
   });
 
   it('marks passengers on the train as departed and newer ones as queued', async () => {
-    await releaseTrainAnnounce({ train_state: JSON.stringify(state), slack_token: '' });
+    await releaseTrainDepart({ train_state: JSON.stringify(state), slack_token: '' });
 
     expect(octokit.issues.updateComment).toHaveBeenCalledTimes(3);
     const bodies = (octokit.issues.updateComment as unknown as Mock<any>).mock.calls.map((call: any[]) => call[0].body as string);
@@ -53,7 +53,7 @@ describe('release-train-announce', () => {
   });
 
   it('does nothing when the train is not leaving', async () => {
-    await releaseTrainAnnounce({ train_state: JSON.stringify({ ...state, shouldDeploy: false }), slack_token: '' });
+    await releaseTrainDepart({ train_state: JSON.stringify({ ...state, shouldDeploy: false }), slack_token: '' });
 
     expect(octokit.issues.updateComment).not.toHaveBeenCalled();
   });

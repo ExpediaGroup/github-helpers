@@ -365,7 +365,6 @@ Additionally, the following parameters can be used for additional control over t
 
 - Manages the Slack channel for a release train. Requires a `slack_token` bot token.
 - `operation: open` creates `<channel_prefix>-<repo>-<sha>`, looks up each PR author's Slack user and invites them and `sre_agent_slack_id`. Returns JSON with `channel` and `passengers`.
-- `operation: announce` posts the departure message, passengers, `spinnaker_url` and the changes link.
 - `operation: analysis` posts `analysis_prompt`, substituting `{sha}`, `{short_sha}`, `{repo}` and `{sre_agent_slack_id}`.
 - `operation: post` posts `text`. `operation: archive` archives the channel.
 
@@ -380,9 +379,9 @@ Additionally, the following parameters can be used for additional control over t
 - Opens the train channel, invites the passengers and `sre_agent_slack_id`, and creates the production deployment with the channel in its payload.
 - Returns `shouldDeploy`, `version`, `previousSha`, `description`, `slackChannel`, `passengers`, `pendingPrs` and `pendingShas`.
 
-### [release-train-announce](.github/workflows/release-train-announce.yml)
+### [release-train-depart](.github/workflows/release-train-depart.yml)
 
-- Takes the `train_state` returned by `release-train-prepare`, announces the train in its channel, and marks each pending PR as departed or queued behind the next train.
+- Takes the `train_state` returned by `release-train-prepare`, announces the departure in the train channel, and marks each pending PR as departed or queued behind the next train.
 
 ## Release train workflows
 

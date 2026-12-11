@@ -79,13 +79,11 @@ export class HelperInputs {
   declare train_state?: string;
   declare operation?: string;
   declare pr_numbers?: string;
-  declare passengers?: string;
   declare text?: string;
   declare marker?: string;
   declare mode?: string;
   declare event_type?: string;
   declare spinnaker_url?: string;
-  declare previous_sha?: string;
   declare max_train_duration_hours?: string;
   declare branch?: string;
 }

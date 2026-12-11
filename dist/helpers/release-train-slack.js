@@ -10,7 +10,6 @@ import {
   openChannel,
   postToChannel,
   archiveChannel,
-  announceTrain,
   requestAnalysis
 } from "../main-y8zjywxc.js";
 import"../main-zwt6bf5w.js";
@@ -37,16 +36,6 @@ var releaseTrainSlack = async (inputs) => {
       });
       return JSON.stringify(result);
     }
-    case "announce":
-      await announceTrain({
-        token: inputs.slack_token,
-        channel: inputs.channel ?? "",
-        sha: inputs.sha ?? "",
-        previousSha: inputs.previous_sha,
-        passengers: JSON.parse(inputs.passengers || "[]"),
-        spinnakerUrl: inputs.spinnaker_url
-      });
-      return "";
     case "analysis":
       await requestAnalysis({
         token: inputs.slack_token,
@@ -72,4 +61,4 @@ export {
   releaseTrainSlack
 };
 
-//# debugId=42D85373BF61F43C64756E2164756E21
+//# debugId=F81320C85B5674FB64756E2164756E21

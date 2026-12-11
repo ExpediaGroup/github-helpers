@@ -203,9 +203,6 @@ inputs:
   pr_numbers:
     description: 'A JSON list of pull request numbers'
     required: false
-  passengers:
-    description: 'A JSON list of release train passengers'
-    required: false
   text:
     description: 'The text to post to a channel'
     required: false
@@ -220,9 +217,6 @@ inputs:
     required: false
   spinnaker_url:
     description: 'A base URL for Spinnaker executions'
-    required: false
-  previous_sha:
-    description: 'The commit of the previous release train'
     required: false
   max_train_duration_hours:
     description: 'How long a release train may run before it is considered stalled'
