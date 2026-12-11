@@ -18,6 +18,7 @@ setupMocks();
 
 const { releaseTrainCandidates } = await import('../../src/helpers/release-train-candidates');
 const { octokit } = await import('../../src/octokit');
+const { context } = await import('@actions/github');
 
 const deployment = (created_at: string) => ({ id: 123, sha: 'last-sha', created_at, payload: JSON.stringify({ slack_channel: 'C123' }) });
 
@@ -59,6 +60,23 @@ describe('release-train-candidates', () => {
       { pr: 102, sha: 'sha-2' }
     ]);
     expect(result.commitsInReverseChronologicalOrder).toBe('sha-2 sha-1');
+  });
+
+  it('compares against the given branch', async () => {
+    (octokit.repos.listDeployments as unknown as Mock<any>).mockImplementation(async () => ({
+      data: [deployment(new Date().toISOString())]
+    }));
+    (octokit.repos.listDeploymentStatuses as unknown as Mock<any>).mockImplementation(async () => ({
+      data: [{ state: 'success' }, { state: 'success' }]
+    }));
+
+    await releaseTrainCandidates({ branch: 'trunk' });
+
+    expect(octokit.repos.compareCommitsWithBasehead).toHaveBeenCalledWith({
+      basehead: 'last-sha...trunk',
+      per_page: 100,
+      ...context.repo
+    });
   });
 
   it('reports a crashed train ahead', async () => {

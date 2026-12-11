@@ -354,6 +354,7 @@ Additionally, the following parameters can be used for additional control over t
 - Reports whether a release train may leave, and the pending commits and PRs since the last one.
 - Returns JSON with `trainAhead` (`arrived`, `running`, `crashed` or `stalled`), `lastTriggeredSha`, `minutesSinceDeparture`, `slackChannel`, `pendingShas`, `pendingPrs` and `commitsInReverseChronologicalOrder`.
 - Pass `max_train_duration_hours` to change how long a train may run before it counts as `stalled`. Defaults to `3`.
+- Pass `branch` to set the branch trains deploy from. Defaults to the repository default branch.
 
 ### [release-train-comment](.github/workflows/release-train-comment.yml)
 

@@ -85,4 +85,5 @@ export class HelperInputs {
   declare spinnaker_url?: string;
   declare previous_sha?: string;
   declare max_train_duration_hours?: string;
+  declare branch?: string;
 }

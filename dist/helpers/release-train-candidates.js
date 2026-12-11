@@ -18,7 +18,12 @@ var trainChannelOf = (deployment) => {
   const payload = typeof deployment?.payload === "string" ? JSON.parse(deployment.payload || "{}") : deployment?.payload;
   return payload?.slack_channel || undefined;
 };
-var releaseTrainCandidates = async ({ environment = "production", max_train_duration_hours = "3" }) => {
+var releaseTrainCandidates = async ({
+  environment = "production",
+  max_train_duration_hours = "3",
+  branch
+}) => {
+  const baseBranch = branch || context.payload.repository?.default_branch || "main";
   const { data: deployments } = await octokit.repos.listDeployments({
     environment,
     per_page: 50,
@@ -49,7 +54,7 @@ var releaseTrainCandidates = async ({ environment = "production", max_train_dura
   const commitsSince = async (base) => {
     try {
       const { data } = await octokit.repos.compareCommitsWithBasehead({
-        basehead: `${base}...master`,
+        basehead: `${base}...${baseBranch}`,
         per_page: 100,
         ...context.repo
       });
@@ -62,7 +67,7 @@ var releaseTrainCandidates = async ({ environment = "production", max_train_dura
   };
   const recentCommits = async () => {
     const { data } = await octokit.repos.listCommits({
-      sha: "master",
+      sha: baseBranch,
       per_page: 50,
       ...context.repo
     });
@@ -85,4 +90,4 @@ export {
   releaseTrainCandidates
 };
 
-//# debugId=00C12B4E635373B264756E2164756E21
+//# debugId=DE91F594E59854DD64756E2164756E21

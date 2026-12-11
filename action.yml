@@ -221,6 +221,9 @@ inputs:
   max_train_duration_hours:
     description: 'How long a release train may run before it is considered stalled'
     required: false
+  branch:
+    description: 'The branch release trains deploy from. Defaults to the repository default branch'
+    required: false
 outputs:
   output:
     description: 'The output of the helper'

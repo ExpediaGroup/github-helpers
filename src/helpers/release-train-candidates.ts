@@ -18,6 +18,7 @@ import { octokit } from '../octokit';
 export class ReleaseTrainCandidates extends HelperInputs {
   declare environment?: string;
   declare max_train_duration_hours?: string;
+  declare branch?: string;
 }
 
 type Commit = { sha: string; commit: { message: string } };
@@ -29,7 +30,12 @@ const trainChannelOf = (deployment: { payload?: unknown }) => {
   return (payload as { slack_channel?: string } | undefined)?.slack_channel || undefined;
 };
 
-export const releaseTrainCandidates = async ({ environment = 'production', max_train_duration_hours = '3' }: ReleaseTrainCandidates) => {
+export const releaseTrainCandidates = async ({
+  environment = 'production',
+  max_train_duration_hours = '3',
+  branch
+}: ReleaseTrainCandidates) => {
+  const baseBranch = branch || (context.payload.repository as { default_branch?: string } | undefined)?.default_branch || 'main';
   const { data: deployments } = await octokit.repos.listDeployments({
     environment,
     per_page: 50,
@@ -63,7 +69,7 @@ export const releaseTrainCandidates = async ({ environment = 'production', max_t
   const commitsSince = async (base: string) => {
     try {
       const { data } = await octokit.repos.compareCommitsWithBasehead({
-        basehead: `${base}...master`,
+        basehead: `${base}...${baseBranch}`,
         per_page: 100,
         ...context.repo
       });
@@ -77,7 +83,7 @@ export const releaseTrainCandidates = async ({ environment = 'production', max_t
 
   const recentCommits = async () => {
     const { data } = await octokit.repos.listCommits({
-      sha: 'master',
+      sha: baseBranch,
       per_page: 50,
       ...context.repo
     });
