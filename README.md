@@ -373,6 +373,17 @@ Additionally, the following parameters can be used for additional control over t
 
 - Sends a repository dispatch event so the next release train leaves. Pass `event_type` to change the event. Defaults to `release_train`.
 
+### [release-train-prepare](.github/workflows/release-train-prepare.yml)
+
+- Works out whether a release train may leave and returns one JSON state for the rest of the workflow.
+- Selects the newest pending commit whose image exists. `image` is a template with `{repo}` and `{sha}` placeholders.
+- Opens the train channel, invites the passengers and `sre_agent_slack_id`, and creates the production deployment with the channel in its payload.
+- Returns `shouldDeploy`, `version`, `previousSha`, `description`, `slackChannel`, `passengers`, `pendingPrs` and `pendingShas`.
+
+### [release-train-announce](.github/workflows/release-train-announce.yml)
+
+- Takes the `train_state` returned by `release-train-prepare`, announces the train in its channel, and marks each pending PR as departed or queued behind the next train.
+
 ## Release train workflows
 
 `release-train-arrived.yml` and `release-train-crashed.yml` are reusable `workflow_call` workflows built on the helpers above. The caller supplies the triggers; the workflow marks the deployment, posts to the train channel, requests the analysis, dispatches the next train and, for arrived, archives the channel after `archive_delay_minutes`.

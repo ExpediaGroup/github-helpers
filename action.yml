@@ -191,6 +191,12 @@ inputs:
   channel_prefix:
     description: 'The prefix of release train Slack channel names'
     required: false
+  image:
+    description: 'An image reference template with {repo} and {sha} placeholders'
+    required: false
+  train_state:
+    description: 'The JSON state returned by release-train-prepare'
+    required: false
   operation:
     description: 'The operation a multi-step helper should perform'
     required: false

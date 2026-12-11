@@ -75,6 +75,8 @@ export class HelperInputs {
   declare analysis_prompt?: string;
   declare channel?: string;
   declare channel_prefix?: string;
+  declare image?: string;
+  declare train_state?: string;
   declare operation?: string;
   declare pr_numbers?: string;
   declare passengers?: string;
