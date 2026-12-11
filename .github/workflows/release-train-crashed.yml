@@ -1,0 +1,92 @@
+name: Release Train Crashed
+
+on:
+  workflow_call:
+    inputs:
+      sha:
+        description: The commit of the crashed release train
+        required: true
+        type: string
+      sre_agent_slack_id:
+        description: The Slack user id of the agent that analyzes releases
+        required: false
+        type: string
+      analysis_prompt:
+        description: The analysis request posted to the channel. Supports {sha}, {short_sha}, {repo} and {sre_agent_slack_id}
+        required: false
+        type: string
+      crash_text:
+        description: The crash message posted to the channel
+        required: false
+        type: string
+      runner:
+        description: The runner label
+        required: false
+        type: string
+        default: ubuntu-latest
+    secrets:
+      slack_token:
+        required: true
+
+jobs:
+  crashed:
+    if: github.event_name == 'workflow_dispatch' || github.event.client_payload.status == 'failure'
+    runs-on: ${{ inputs.runner }}
+    steps:
+      - name: Mark crashed
+        id: mark
+        uses: actions/github-script@v7
+        env:
+          CRASHED_SHA: ${{ inputs.sha }}
+          CRASH_TEXT: ${{ inputs.crash_text }}
+        with:
+          script: |
+            const sha = process.env.CRASHED_SHA;
+            const { data } = await github.rest.repos.listDeployments({
+              environment: 'production',
+              sha,
+              per_page: 1,
+              ...context.repo
+            });
+            if (!data[0]) {
+              core.setFailed(`Could not find the release train deployment for ${sha}.`);
+              return;
+            }
+            const deployment = data[0];
+            await github.rest.repos.createDeploymentStatus({
+              deployment_id: deployment.id,
+              state: 'failure',
+              description: 'The release train crashed.',
+              ...context.repo
+            });
+            const payload = typeof deployment.payload === 'string' ? JSON.parse(deployment.payload || '{}') : deployment.payload;
+            const shortSha = sha.slice(0, 7);
+            core.setOutput('slack_channel', payload?.slack_channel || '');
+            core.setOutput('text', process.env.CRASH_TEXT || [
+              `:boom: The release train for \`${shortSha}\` has crashed. PRs keep merging, but the next release train waits until this one arrives.`,
+              '',
+              `• If the failure was transient, restart the failed stage in Spinnaker.`,
+              `• Otherwise, merge a revert PR for the faulty change if one is needed, then run Release Train Arrived with \`${sha}\` to mark this release train arrived so the next release train can leave.`
+            ].join('\n'));
+
+      - name: Post crash
+        if: steps.mark.outputs.slack_channel != ''
+        uses: ExpediaGroup/github-helpers@v1
+        with:
+          helper: release-train-slack
+          operation: post
+          slack_token: ${{ secrets.slack_token }}
+          channel: ${{ steps.mark.outputs.slack_channel }}
+          text: ${{ steps.mark.outputs.text }}
+
+      - name: Request release analysis
+        if: inputs.analysis_prompt != '' && steps.mark.outputs.slack_channel != ''
+        uses: ExpediaGroup/github-helpers@v1
+        with:
+          helper: release-train-slack
+          operation: analysis
+          slack_token: ${{ secrets.slack_token }}
+          channel: ${{ steps.mark.outputs.slack_channel }}
+          sha: ${{ inputs.sha }}
+          sre_agent_slack_id: ${{ inputs.sre_agent_slack_id }}
+          analysis_prompt: ${{ inputs.analysis_prompt }}

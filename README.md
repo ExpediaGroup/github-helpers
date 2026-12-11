@@ -373,6 +373,24 @@ Additionally, the following parameters can be used for additional control over t
 
 - Sends a repository dispatch event so the next release train leaves. Pass `event_type` to change the event. Defaults to `release_train`.
 
+## Release train workflows
+
+`release-train-arrived.yml` and `release-train-crashed.yml` are reusable `workflow_call` workflows built on the helpers above. The caller supplies the triggers; the workflow marks the deployment, posts to the train channel, requests the analysis, dispatches the next train and, for arrived, archives the channel after `archive_delay_minutes`.
+
+The calling job needs `contents: write` and `deployments: write`, and passes `slack_token`:
+
+```yaml
+jobs:
+    arrived:
+        uses: ExpediaGroup/github-helpers/.github/workflows/release-train-arrived.yml@v1
+        secrets:
+            slack_token: ${{ secrets.SLACK_BOT_TOKEN }}
+        with:
+            sha: ${{ github.event.client_payload.sha }}
+            sre_agent_slack_id: U0123456789
+            analysis_prompt: '<@{sre_agent_slack_id}> Investigate the {repo} release of {short_sha}.'
+```
+
 ## Legal
 
 This project is available under the [Apache 2.0 License](http://www.apache.org/licenses/LICENSE-2.0.html).
