@@ -126,14 +126,14 @@ export const announceTrain = async ({
   sha,
   previousSha,
   passengers,
-  spinnakerUrl
+  announcement
 }: {
   token: string;
   channel: string;
   sha: string;
   previousSha?: string;
   passengers: ReleaseTrainPassenger[];
-  spinnakerUrl?: string;
+  announcement?: string;
 }) => {
   if (!channel) return;
   const repoUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}`;
@@ -143,18 +143,23 @@ export const announceTrain = async ({
         .join('\n')
     : '• none found';
   const changes = previousSha ? `<${repoUrl}/compare/${previousSha}...${sha}|Changes>` : `<${repoUrl}/commit/${sha}|Commit>`;
-  await postToChannel(
-    token,
-    channel,
-    [
-      `:bullettrain_front: *The release train for \`${shortSha(sha)}\` has left the station*`,
-      '*Passengers:*',
-      passengerList,
-      `${spinnakerUrl ? `<${spinnakerUrl}|Spinnaker> · ` : ''}${changes}`,
-      '',
-      'This channel follows the release until the release train arrives. Once the whole release has finished, the SRE agent analyzes it here, then the channel is archived. If the release train crashes, the crash is posted here.'
-    ].join('\n')
-  );
+  const text = announcement
+    ? announcement
+        .replaceAll('{sha}', sha)
+        .replaceAll('{short_sha}', shortSha(sha))
+        .replaceAll('{previous_sha}', previousSha ?? '')
+        .replaceAll('{repo}', context.repo.repo)
+        .replaceAll('{passengers}', passengerList)
+        .replaceAll('{changes}', changes)
+    : [
+        `:bullettrain_front: *The release train for \`${shortSha(sha)}\` has left the station*`,
+        '*Passengers:*',
+        passengerList,
+        changes,
+        '',
+        'This channel follows the release until the release train arrives. Once the whole release has finished, the SRE agent analyzes it here, then the channel is archived. If the release train crashes, the crash is posted here.'
+      ].join('\n');
+  await postToChannel(token, channel, text);
 };
 
 export const requestAnalysis = async ({

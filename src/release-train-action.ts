@@ -55,7 +55,7 @@ const run = async () => {
         await departTrain({
           trainState: core.getInput('train_state'),
           slackToken,
-          spinnakerUrl: core.getInput('spinnaker_url')
+          announcement: core.getInput('announcement')
         });
         return;
       case 'dispatch':

@@ -29,11 +29,11 @@ export type TrainState = {
 export const departTrain = async ({
   trainState,
   slackToken,
-  spinnakerUrl
+  announcement
 }: {
   trainState: string;
   slackToken: string;
-  spinnakerUrl?: string;
+  announcement?: string;
 }) => {
   const state = JSON.parse(trainState) as TrainState;
   if (!state.shouldDeploy) return;
@@ -44,7 +44,7 @@ export const departTrain = async ({
     sha: state.version,
     previousSha: state.previousSha,
     passengers: state.passengers,
-    spinnakerUrl
+    announcement
   });
 
   const departedIndex = state.pendingShas.indexOf(state.version);

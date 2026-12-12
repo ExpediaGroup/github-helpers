@@ -7,8 +7,8 @@ on:
         description: The JSON state returned by release-train-prepare
         required: true
         type: string
-      spinnaker_url:
-        description: A base URL for Spinnaker executions
+      announcement:
+        description: The departure announcement posted to the channel. Supports {sha}, {short_sha}, {previous_sha}, {repo}, {passengers} and {changes}
         required: false
         type: string
       runner:
@@ -28,5 +28,5 @@ jobs:
         with:
           operation: depart
           train_state: ${{ inputs.train_state }}
+          announcement: ${{ inputs.announcement }}
           slack_token: ${{ secrets.slack_token }}
-          spinnaker_url: ${{ inputs.spinnaker_url }}

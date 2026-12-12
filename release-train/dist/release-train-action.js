@@ -23391,7 +23391,7 @@ var announceTrain = async ({
   sha,
   previousSha,
   passengers,
-  spinnakerUrl
+  announcement
 }) => {
   if (!channel)
     return;
@@ -23399,15 +23399,16 @@ var announceTrain = async ({
   const passengerList = passengers.length ? passengers.map(({ pr, login, slackId }) => `• <${repoUrl}/pull/${pr}|#${pr}>${slackId ? ` <@${slackId}>` : login ? ` @${login}` : ""}`).join(`
 `) : "• none found";
   const changes = previousSha ? `<${repoUrl}/compare/${previousSha}...${sha}|Changes>` : `<${repoUrl}/commit/${sha}|Commit>`;
-  await postToChannel(token, channel, [
+  const text = announcement ? announcement.replaceAll("{sha}", sha).replaceAll("{short_sha}", shortSha(sha)).replaceAll("{previous_sha}", previousSha ?? "").replaceAll("{repo}", context2.repo.repo).replaceAll("{passengers}", passengerList).replaceAll("{changes}", changes) : [
     `:bullettrain_front: *The release train for \`${shortSha(sha)}\` has left the station*`,
     "*Passengers:*",
     passengerList,
-    `${spinnakerUrl ? `<${spinnakerUrl}|Spinnaker> · ` : ""}${changes}`,
+    changes,
     "",
     "This channel follows the release until the release train arrives. Once the whole release has finished, the SRE agent analyzes it here, then the channel is archived. If the release train crashes, the crash is posted here."
   ].join(`
-`));
+`);
+  await postToChannel(token, channel, text);
 };
 var requestAnalysis = async ({
   token,
@@ -23427,7 +23428,7 @@ var requestAnalysis = async ({
 var departTrain = async ({
   trainState,
   slackToken,
-  spinnakerUrl
+  announcement
 }) => {
   const state = JSON.parse(trainState);
   if (!state.shouldDeploy)
@@ -23438,7 +23439,7 @@ var departTrain = async ({
     sha: state.version,
     previousSha: state.previousSha,
     passengers: state.passengers,
-    spinnakerUrl
+    announcement
   });
   const departedIndex = state.pendingShas.indexOf(state.version);
   for (const { pr, sha } of state.pendingPrs) {
@@ -23486,7 +23487,7 @@ var run = async () => {
         await departTrain({
           trainState: getInput("train_state"),
           slackToken,
-          spinnakerUrl: getInput("spinnaker_url")
+          announcement: getInput("announcement")
         });
         return;
       case "dispatch":
@@ -23504,4 +23505,4 @@ var run = async () => {
 };
 run();
 
-//# debugId=3F400878FBE94F5164756E2164756E21
+//# debugId=8C9BC9FC3821167064756E2164756E21
