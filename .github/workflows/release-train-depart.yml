@@ -24,7 +24,7 @@ jobs:
   depart:
     runs-on: ${{ inputs.runner }}
     steps:
-      - uses: ExpediaGroup/github-helpers/.github/workflows/release-train@v1
+      - uses: ExpediaGroup/github-helpers/.github/actions/release-train@v1
         with:
           operation: depart
           train_state: ${{ inputs.train_state }}
