@@ -1,15 +1,73 @@
 name: Release Train Prepare
 
 on:
-  workflow_dispatch:
+  workflow_call:
+    inputs:
+      image:
+        description: An image reference template with {repo} and {sha} placeholders
+        required: false
+        type: string
+      branch:
+        description: The branch release trains deploy from. Defaults to the repository default branch
+        required: false
+        type: string
+      environment:
+        description: The deployment environment
+        required: false
+        type: string
+        default: production
+      max_train_duration_hours:
+        description: How long a release train may run before it is considered stalled
+        required: false
+        type: number
+        default: 3
+      slack_team_id:
+        description: The Slack team id used when creating release train channels
+        required: false
+        type: string
+      sre_agent_slack_id:
+        description: The Slack user id of the agent that analyzes releases
+        required: false
+        type: string
+      channel_prefix:
+        description: The prefix of release train Slack channel names
+        required: false
+        type: string
+        default: release
+      target_url:
+        description: A URL for the deployment
+        required: false
+        type: string
+      runner:
+        description: The runner label
+        required: false
+        type: string
+        default: ubuntu-latest
+    secrets:
+      slack_token:
+        required: false
+    outputs:
+      train_state:
+        description: The JSON state for release-train-depart
+        value: ${{ jobs.prepare.outputs.train_state }}
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
+  prepare:
+    runs-on: ${{ inputs.runner }}
+    outputs:
+      train_state: ${{ steps.prepare.outputs.output }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - uses: ./
+      - name: Prepare release train
+        id: prepare
+        uses: ExpediaGroup/github-helpers@v1
         with:
           helper: release-train-prepare
+          image: ${{ inputs.image }}
+          branch: ${{ inputs.branch }}
+          environment: ${{ inputs.environment }}
+          max_train_duration_hours: ${{ inputs.max_train_duration_hours }}
+          slack_token: ${{ secrets.slack_token }}
+          slack_team_id: ${{ inputs.slack_team_id }}
+          sre_agent_slack_id: ${{ inputs.sre_agent_slack_id }}
+          channel_prefix: ${{ inputs.channel_prefix }}
+          target_url: ${{ inputs.target_url }}

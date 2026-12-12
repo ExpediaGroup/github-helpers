@@ -358,19 +358,32 @@ Additionally, the following parameters can be used for additional control over t
 
 ## Release train workflows
 
-`release-train-arrived.yml`, `release-train-crashed.yml` and `release-train-depart.yml` are reusable `workflow_call` workflows. They run the internal `ExpediaGroup/github-helpers/release-train` action, which is not exposed as a `helper` input. The caller supplies the triggers; the arrived and crashed workflows mark the deployment, post to the train channel, request the analysis, dispatch the next train and, for arrived, archive the channel after `archive_delay_minutes`.
+`release-train-prepare.yml`, `release-train-arrived.yml`, `release-train-crashed.yml` and `release-train-depart.yml` are reusable `workflow_call` workflows. They run the internal `ExpediaGroup/github-helpers/release-train` action, which is not exposed as a `helper` input. The caller supplies the triggers; the arrived and crashed workflows mark the deployment, post to the train channel, request the analysis, dispatch the next train and, for arrived, archive the channel after `archive_delay_minutes`.
 
-`release-train-depart.yml` takes the `train_state` from `release-train-prepare`, so a repo can trigger its own pipeline and then call it as a dependent job:
+A repo prepares the train and triggers its own pipeline between prepare and depart:
 
 ```yaml
 jobs:
+    prepare:
+        uses: ExpediaGroup/github-helpers/.github/workflows/release-train-prepare.yml@v1
+        secrets:
+            slack_token: ${{ secrets.SLACK_BOT_TOKEN }}
+        with:
+            image: registry.example.com/{repo}:{sha}
+    deploy:
+        needs: prepare
+        if: fromJSON(needs.prepare.outputs.train_state).shouldDeploy
+        runs-on: ubuntu-latest
+        steps:
+            - run: deploy ${{ fromJSON(needs.prepare.outputs.train_state).version }}
     depart:
-        needs: deploy
+        needs: [prepare, deploy]
+        if: needs.deploy.result == 'success'
         uses: ExpediaGroup/github-helpers/.github/workflows/release-train-depart.yml@v1
         secrets:
             slack_token: ${{ secrets.SLACK_BOT_TOKEN }}
         with:
-            train_state: ${{ needs.deploy.outputs.train_state }}
+            train_state: ${{ needs.prepare.outputs.train_state }}
             spinnaker_url: https://spinnaker.example.com/#/applications/my-app/executions
 ```
 
