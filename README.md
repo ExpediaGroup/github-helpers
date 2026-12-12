@@ -305,7 +305,7 @@ Additionally, the following parameters can be used for additional control over t
 
 ### [notify-pipeline-complete](.github/workflows/notify-pipeline-complete.yml)
 
-> Deprecated. Use the `release-train-arrived` and `release-train-crashed` reusable workflows instead, driven by the prod pipeline's success and failure dispatch stages.
+> Deprecated. Use the `release-train-complete` reusable workflow instead, driven by the prod pipeline's success and failure dispatch stages.
 
 - Sets a "pipeline" commit status to green for all open PRs
 - Pass `state` (e.g. `failure`) to report a state other than `success` on the deployment and commit statuses. Defaults to `success`.
@@ -358,41 +358,11 @@ Additionally, the following parameters can be used for additional control over t
 
 ## Release train workflows
 
-`release-train-send.yml`, `release-train-prepare.yml`, `release-train-arrived.yml`, `release-train-crashed.yml` and `release-train-depart.yml` are reusable `workflow_call` workflows. They run the internal `ExpediaGroup/github-helpers/release-train` action, which is not exposed as a `helper` input. The caller supplies the triggers; the arrived and crashed workflows mark the deployment, post to the train channel, request the analysis, dispatch the next train and, for arrived, archive the channel after `archive_delay_minutes`.
+`release-train-send.yml`, `release-train-prepare.yml`, `release-train-complete.yml` and `release-train-depart.yml` are reusable `workflow_call` workflows. They run the internal `ExpediaGroup/github-helpers/release-train` action, which is not exposed as a `helper` input.
 
-`release-train-send.yml` prepares the train, opens the channel and announces the departure in one job, then returns the state so the caller triggers its own pipeline. Pass `announcement` to replace the default departure message; it supports `{sha}`, `{short_sha}`, `{previous_sha}`, `{repo}`, `{passengers}` and `{changes}`:
+`release-train-send.yml` prepares the train, opens the channel and announces the departure in one job, then returns the state so the caller triggers its own pipeline. Pass `announcement` to replace the default departure message; it supports `{sha}`, `{short_sha}`, `{previous_sha}`, `{repo}`, `{passengers}` and `{changes}`. Because the departure is announced before the pipeline is triggered, a failed trigger does not undo the announcement. To announce only after the pipeline starts successfully, use `release-train-prepare.yml` and `release-train-depart.yml` with the trigger job between them.
 
-```yaml
-jobs:
-    send:
-        uses: ExpediaGroup/github-helpers/.github/workflows/release-train-send.yml@v1
-        secrets:
-            slack_token: ${{ secrets.SLACK_BOT_TOKEN }}
-        with:
-            image: registry.example.com/{repo}:{sha}
-    deploy:
-        needs: send
-        if: fromJSON(needs.send.outputs.train_state).shouldDeploy
-        runs-on: ubuntu-latest
-        steps:
-            - run: deploy ${{ fromJSON(needs.send.outputs.train_state).version }}
-```
-
-Because the departure is announced before the pipeline is triggered, a failed trigger does not undo the announcement. To announce only after the pipeline starts successfully, use `release-train-prepare.yml` and `release-train-depart.yml` with the trigger job between them.
-
-The calling job needs `contents: write` and `deployments: write`, and passes `slack_token`:
-
-```yaml
-jobs:
-    arrived:
-        uses: ExpediaGroup/github-helpers/.github/workflows/release-train-arrived.yml@v1
-        secrets:
-            slack_token: ${{ secrets.SLACK_BOT_TOKEN }}
-        with:
-            sha: ${{ github.event.client_payload.sha }}
-            additional_slack_user_ids: U0123456789,U0987654321
-            message: '<@U0123456789> Investigate the {repo} release of {short_sha}.'
-```
+`release-train-complete.yml` marks the deployment arrived or crashed based on the dispatch payload, posts to the train channel, requests the analysis, dispatches the next train on arrival and archives the channel after `archive_delay_minutes`. Pass `message` as the analysis request, supporting `{sha}`, `{short_sha}` and `{repo}`, and `crash_text` to replace the default crash message.
 
 ## Legal
 

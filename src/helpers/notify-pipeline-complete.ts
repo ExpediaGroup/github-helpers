@@ -40,7 +40,7 @@ export const notifyPipelineComplete = async ({
   sha
 }: NotifyPipelineComplete) => {
   core.warning(
-    'notify-pipeline-complete is deprecated and will be removed in a future major version. Use the release-train-arrived and release-train-crashed reusable workflows instead.'
+    'notify-pipeline-complete is deprecated and will be removed in a future major version. Use the release-train-complete reusable workflow instead.'
   );
   const { data: deployments } = await octokit.repos.listDeployments({
     sha,
