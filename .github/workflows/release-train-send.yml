@@ -52,7 +52,7 @@ on:
         required: false
     outputs:
       train_state:
-        description: The JSON state returned by release-train-prepare
+        description: The JSON state returned by the prepare operation
         value: ${{ jobs.send.outputs.train_state }}
 
 jobs:
@@ -63,9 +63,9 @@ jobs:
     steps:
       - name: Prepare release train
         id: prepare
-        uses: ExpediaGroup/github-helpers@v1
+        uses: ExpediaGroup/github-helpers/release-train@v1
         with:
-          helper: release-train-prepare
+          operation: prepare
           image: ${{ inputs.image }}
           branch: ${{ inputs.branch }}
           environment: ${{ inputs.environment }}

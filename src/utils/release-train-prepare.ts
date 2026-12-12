@@ -13,28 +13,27 @@ limitations under the License.
 
 import * as core from '@actions/core';
 import { context } from '@actions/github';
-import { HelperInputs } from '../types/generated';
 import { octokit } from '../octokit';
-import { getReleaseTrainCandidates, releaseDescription, selectVersionWithImage, shortSha } from '../utils/release-train';
-import { openChannel, parseSlackUserIds, postToChannel } from '../utils/release-train-slack';
+import { getReleaseTrainCandidates, releaseDescription, selectVersionWithImage, shortSha } from './release-train';
+import { openChannel, postToChannel } from './release-train-slack';
 
-export class ReleaseTrainPrepare extends HelperInputs {
-  declare image?: string;
-  declare branch?: string;
-  declare environment?: string;
-  declare max_train_duration_hours?: string;
-  declare slack_token?: string;
-  declare slack_team_id?: string;
-  declare channel_prefix?: string;
-  declare additional_slack_user_ids?: string;
-  declare target_url?: string;
-}
+export type PrepareTrain = {
+  image?: string;
+  branch?: string;
+  environment?: string;
+  maxTrainDurationHours?: number;
+  slackToken?: string;
+  slackTeamId?: string;
+  channelPrefix?: string;
+  additionalSlackUserIds?: string[];
+  targetUrl?: string;
+};
 
-export const releaseTrainPrepare = async (inputs: ReleaseTrainPrepare) => {
+export const prepareTrain = async (inputs: PrepareTrain) => {
   const environment = inputs.environment ?? 'production';
   const candidates = await getReleaseTrainCandidates({
     environment,
-    maxTrainDurationHours: Number(inputs.max_train_duration_hours ?? 3),
+    maxTrainDurationHours: inputs.maxTrainDurationHours ?? 3,
     branch: inputs.branch
   });
 
@@ -50,9 +49,9 @@ export const releaseTrainPrepare = async (inputs: ReleaseTrainPrepare) => {
     pendingShas: candidates.pendingShas
   };
 
-  if (candidates.trainAhead === 'stalled' && inputs.slack_token && candidates.slackChannel) {
+  if (candidates.trainAhead === 'stalled' && inputs.slackToken && candidates.slackChannel) {
     await postToChannel(
-      inputs.slack_token,
+      inputs.slackToken,
       candidates.slackChannel,
       [
         `:warning: The release train for \`${shortSha(candidates.lastTriggeredSha)}\` left ${candidates.minutesSinceDeparture} minutes ago and has neither arrived nor crashed, so the next release train is waiting behind it.`,
@@ -73,12 +72,12 @@ export const releaseTrainPrepare = async (inputs: ReleaseTrainPrepare) => {
   state.version = version;
   state.description = await releaseDescription({ previousSha: candidates.lastTriggeredSha, version });
 
-  if (inputs.slack_token) {
+  if (inputs.slackToken) {
     const { channel, passengers } = await openChannel({
-      token: inputs.slack_token,
-      teamId: inputs.slack_team_id,
-      additionalSlackUserIds: parseSlackUserIds(inputs.additional_slack_user_ids),
-      channelPrefix: inputs.channel_prefix,
+      token: inputs.slackToken,
+      teamId: inputs.slackTeamId,
+      additionalSlackUserIds: inputs.additionalSlackUserIds,
+      channelPrefix: inputs.channelPrefix,
       sha: version,
       prNumbers: candidates.pendingPrs.map(({ pr }) => pr),
       runId: context.runId
@@ -101,7 +100,7 @@ export const releaseTrainPrepare = async (inputs: ReleaseTrainPrepare) => {
       deployment_id,
       state: 'success',
       description: 'The release train has left the station!',
-      target_url: inputs.target_url,
+      target_url: inputs.targetUrl,
       ...context.repo
     });
   }

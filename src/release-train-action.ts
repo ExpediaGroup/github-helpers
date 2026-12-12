@@ -15,6 +15,7 @@ import * as core from '@actions/core';
 import { context } from '@actions/github';
 import { octokit } from './octokit';
 import { departTrain } from './utils/release-train-depart';
+import { prepareTrain } from './utils/release-train-prepare';
 import { archiveChannel, openChannel, parseSlackUserIds, postToChannel, requestAnalysis } from './utils/release-train-slack';
 
 const run = async () => {
@@ -23,6 +24,21 @@ const run = async () => {
     const slackToken = core.getInput('slack_token');
 
     switch (operation) {
+      case 'prepare': {
+        const result = await prepareTrain({
+          image: core.getInput('image'),
+          branch: core.getInput('branch'),
+          environment: core.getInput('environment') || 'production',
+          maxTrainDurationHours: Number(core.getInput('max_train_duration_hours') || 3),
+          slackToken,
+          slackTeamId: core.getInput('slack_team_id'),
+          channelPrefix: core.getInput('channel_prefix'),
+          additionalSlackUserIds: parseSlackUserIds(core.getInput('additional_slack_user_ids')),
+          targetUrl: core.getInput('target_url')
+        });
+        core.setOutput('output', result);
+        return;
+      }
       case 'open': {
         const result = await openChannel({
           token: slackToken,

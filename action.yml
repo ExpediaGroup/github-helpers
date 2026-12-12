@@ -173,27 +173,6 @@ inputs:
   payload:
     description: 'A JSON string to set as the deployment payload'
     required: false
-  slack_token:
-    description: 'A Slack bot token used to manage release train channels'
-    required: false
-  slack_team_id:
-    description: 'The Slack team id used when creating release train channels'
-    required: false
-  additional_slack_user_ids:
-    description: 'A comma-separated list of Slack user ids to invite to release train channels'
-    required: false
-  channel_prefix:
-    description: 'The prefix of release train Slack channel names'
-    required: false
-  image:
-    description: 'An image reference template with {repo} and {sha} placeholders'
-    required: false
-  max_train_duration_hours:
-    description: 'How long a release train may run before it is considered stalled'
-    required: false
-  branch:
-    description: 'The branch release trains deploy from. Defaults to the repository default branch'
-    required: false
 outputs:
   output:
     description: 'The output of the helper'

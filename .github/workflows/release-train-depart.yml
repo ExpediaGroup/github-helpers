@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       train_state:
-        description: The JSON state returned by release-train-prepare
+        description: The JSON state returned by the prepare operation
         required: true
         type: string
       announcement:

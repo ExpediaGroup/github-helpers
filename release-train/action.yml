@@ -3,7 +3,7 @@ description: Internal release train operations used by the reusable release trai
 
 inputs:
   operation:
-    description: 'The operation to perform: open, post, analysis, archive, depart or dispatch'
+    description: 'The operation to perform: prepare, open, post, analysis, archive, depart or dispatch'
     required: true
   github_token:
     description: 'The GitHub token'
@@ -24,6 +24,21 @@ inputs:
   channel_prefix:
     description: 'The prefix of release train Slack channel names'
     required: false
+  image:
+    description: 'An image reference template with {repo} and {sha} placeholders'
+    required: false
+  branch:
+    description: 'The branch release trains deploy from. Defaults to the repository default branch'
+    required: false
+  environment:
+    description: 'The deployment environment'
+    required: false
+  max_train_duration_hours:
+    description: 'How long a release train may run before it is considered stalled'
+    required: false
+  target_url:
+    description: 'A URL for the deployment'
+    required: false
   sha:
     description: 'The commit of the release train'
     required: false
@@ -37,7 +52,7 @@ inputs:
     description: 'The text to post'
     required: false
   train_state:
-    description: 'The JSON state returned by release-train-prepare'
+    description: 'The JSON state returned by the prepare operation'
     required: false
   announcement:
     description: 'The departure announcement posted to the channel. Supports {sha}, {short_sha}, {previous_sha}, {repo}, {passengers} and {changes}'

@@ -19,7 +19,7 @@ setupMocks();
 const execGetExecOutput = mock(async () => ({ exitCode: 0, stdout: '', stderr: '' }));
 mock.module('@actions/exec', () => ({ getExecOutput: execGetExecOutput }));
 
-const { releaseTrainPrepare } = await import('../../src/helpers/release-train-prepare');
+const { prepareTrain } = await import('../../src/utils/release-train-prepare');
 const { octokit } = await import('../../src/octokit');
 const { context } = await import('@actions/github');
 
@@ -56,7 +56,7 @@ describe('release-train-prepare', () => {
     statuses([{ state: 'success' }, { state: 'success' }]);
     commits();
 
-    const result = JSON.parse(await releaseTrainPrepare({ image: 'host/lib/{repo}:{sha}' })) as any;
+    const result = JSON.parse(await prepareTrain({ image: 'host/lib/{repo}:{sha}' })) as any;
 
     expect(result.shouldDeploy).toBe(true);
     expect(result.trainAhead).toBe('arrived');
@@ -83,7 +83,7 @@ describe('release-train-prepare', () => {
     commits();
     (execGetExecOutput as unknown as Mock<any>).mockImplementation(async () => ({ exitCode: 1, stdout: '', stderr: 'no such manifest' }));
 
-    const result = JSON.parse(await releaseTrainPrepare({ image: 'host/lib/{repo}:{sha}' })) as any;
+    const result = JSON.parse(await prepareTrain({ image: 'host/lib/{repo}:{sha}' })) as any;
 
     expect(result.shouldDeploy).toBe(false);
     expect(result.version).toBe('');
@@ -94,7 +94,7 @@ describe('release-train-prepare', () => {
     statuses([{ state: 'success' }]);
     commits();
 
-    const result = JSON.parse(await releaseTrainPrepare({ image: 'host/lib/{repo}:{sha}' })) as any;
+    const result = JSON.parse(await prepareTrain({ image: 'host/lib/{repo}:{sha}' })) as any;
 
     expect(result.trainAhead).toBe('running');
     expect(result.shouldDeploy).toBe(false);

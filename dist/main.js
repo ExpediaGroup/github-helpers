@@ -2,7 +2,7 @@ import {
   getInput,
   setOutput,
   setFailed
-} from "./main-yjnpkc8r.js";
+} from "./main-36vzaw22.js";
 import {
   require_lodash
 } from "./main-a73vpqj8.js";

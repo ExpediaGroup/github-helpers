@@ -48,7 +48,7 @@ on:
         required: false
     outputs:
       train_state:
-        description: The JSON state for release-train-depart
+        description: The JSON state for the depart operation
         value: ${{ jobs.prepare.outputs.train_state }}
 
 jobs:
@@ -59,9 +59,9 @@ jobs:
     steps:
       - name: Prepare release train
         id: prepare
-        uses: ExpediaGroup/github-helpers@v1
+        uses: ExpediaGroup/github-helpers/release-train@v1
         with:
-          helper: release-train-prepare
+          operation: prepare
           image: ${{ inputs.image }}
           branch: ${{ inputs.branch }}
           environment: ${{ inputs.environment }}

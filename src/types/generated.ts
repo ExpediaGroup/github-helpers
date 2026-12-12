@@ -69,11 +69,4 @@ export class HelperInputs {
   declare commit_message?: string;
   declare match_comment_paths?: string;
   declare payload?: string;
-  declare slack_token?: string;
-  declare slack_team_id?: string;
-  declare additional_slack_user_ids?: string;
-  declare channel_prefix?: string;
-  declare image?: string;
-  declare max_train_duration_hours?: string;
-  declare branch?: string;
 }
