@@ -358,34 +358,28 @@ Additionally, the following parameters can be used for additional control over t
 
 ## Release train workflows
 
-`release-train-prepare.yml`, `release-train-arrived.yml`, `release-train-crashed.yml` and `release-train-depart.yml` are reusable `workflow_call` workflows. They run the internal `ExpediaGroup/github-helpers/release-train` action, which is not exposed as a `helper` input. The caller supplies the triggers; the arrived and crashed workflows mark the deployment, post to the train channel, request the analysis, dispatch the next train and, for arrived, archive the channel after `archive_delay_minutes`.
+`release-train-send.yml`, `release-train-prepare.yml`, `release-train-arrived.yml`, `release-train-crashed.yml` and `release-train-depart.yml` are reusable `workflow_call` workflows. They run the internal `ExpediaGroup/github-helpers/release-train` action, which is not exposed as a `helper` input. The caller supplies the triggers; the arrived and crashed workflows mark the deployment, post to the train channel, request the analysis, dispatch the next train and, for arrived, archive the channel after `archive_delay_minutes`.
 
-A repo prepares the train and triggers its own pipeline between prepare and depart:
+`release-train-send.yml` prepares the train, opens the channel and announces the departure in one job, then returns the state so the caller triggers its own pipeline:
 
 ```yaml
 jobs:
-    prepare:
-        uses: ExpediaGroup/github-helpers/.github/workflows/release-train-prepare.yml@v1
+    send:
+        uses: ExpediaGroup/github-helpers/.github/workflows/release-train-send.yml@v1
         secrets:
             slack_token: ${{ secrets.SLACK_BOT_TOKEN }}
         with:
             image: registry.example.com/{repo}:{sha}
+            spinnaker_url: https://spinnaker.example.com/#/applications/my-app/executions
     deploy:
-        needs: prepare
-        if: fromJSON(needs.prepare.outputs.train_state).shouldDeploy
+        needs: send
+        if: fromJSON(needs.send.outputs.train_state).shouldDeploy
         runs-on: ubuntu-latest
         steps:
-            - run: deploy ${{ fromJSON(needs.prepare.outputs.train_state).version }}
-    depart:
-        needs: [prepare, deploy]
-        if: needs.deploy.result == 'success'
-        uses: ExpediaGroup/github-helpers/.github/workflows/release-train-depart.yml@v1
-        secrets:
-            slack_token: ${{ secrets.SLACK_BOT_TOKEN }}
-        with:
-            train_state: ${{ needs.prepare.outputs.train_state }}
-            spinnaker_url: https://spinnaker.example.com/#/applications/my-app/executions
+            - run: deploy ${{ fromJSON(needs.send.outputs.train_state).version }}
 ```
+
+Because the departure is announced before the pipeline is triggered, a failed trigger does not undo the announcement. To announce only after the pipeline starts successfully, use `release-train-prepare.yml` and `release-train-depart.yml` with the trigger job between them.
 
 The calling job needs `contents: write` and `deployments: write`, and passes `slack_token`:
 
