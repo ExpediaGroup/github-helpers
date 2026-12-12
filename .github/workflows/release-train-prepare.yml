@@ -25,8 +25,8 @@ on:
         description: The Slack team id used when creating release train channels
         required: false
         type: string
-      sre_agent_slack_id:
-        description: The Slack user id of the agent that analyzes releases
+      additional_slack_user_ids:
+        description: A comma-separated list of Slack user ids to invite to the release train channel
         required: false
         type: string
       channel_prefix:
@@ -68,6 +68,6 @@ jobs:
           max_train_duration_hours: ${{ inputs.max_train_duration_hours }}
           slack_token: ${{ secrets.slack_token }}
           slack_team_id: ${{ inputs.slack_team_id }}
-          sre_agent_slack_id: ${{ inputs.sre_agent_slack_id }}
+          additional_slack_user_ids: ${{ inputs.additional_slack_user_ids }}
           channel_prefix: ${{ inputs.channel_prefix }}
           target_url: ${{ inputs.target_url }}

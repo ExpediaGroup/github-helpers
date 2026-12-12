@@ -169,10 +169,11 @@ var passengerOf = async (token, pr) => {
     return { pr, login, email };
   }
 };
+var parseSlackUserIds = (value) => (value ?? "").split(/[\s,]+/).filter(Boolean);
 var openChannel = async ({
   token,
   teamId = "",
-  sreAgentSlackId,
+  additionalSlackUserIds = [],
   channelPrefix = "release",
   sha,
   prNumbers,
@@ -189,7 +190,7 @@ var openChannel = async ({
         throw error;
       channel = (await slackApi(token, "conversations.create", { name: `${name.slice(0, 70)}-${runId}`.slice(0, 80), team_id: teamId })).channel?.id;
     }
-    const invitees = [...new Set([...passengers.map(({ slackId }) => slackId), sreAgentSlackId].filter(Boolean))];
+    const invitees = [...new Set([...passengers.map(({ slackId }) => slackId), ...additionalSlackUserIds].filter(Boolean))];
     if (channel && invitees.length) {
       await slackApi(token, "conversations.invite", { channel, users: invitees.join(","), force: "true" }).catch((error) => warning(error.message));
     }
@@ -252,7 +253,7 @@ var releaseTrainPrepare = async (inputs) => {
     const { channel, passengers } = await openChannel({
       token: inputs.slack_token,
       teamId: inputs.slack_team_id,
-      sreAgentSlackId: inputs.sre_agent_slack_id,
+      additionalSlackUserIds: parseSlackUserIds(inputs.additional_slack_user_ids),
       channelPrefix: inputs.channel_prefix,
       sha: version,
       prNumbers: candidates.pendingPrs.map(({ pr }) => pr),
@@ -288,4 +289,4 @@ export {
   releaseTrainPrepare
 };
 
-//# debugId=D910A20B005C131664756E2164756E21
+//# debugId=1C658F7DE685CDCE64756E2164756E21

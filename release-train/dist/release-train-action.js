@@ -23334,10 +23334,11 @@ var passengerOf = async (token, pr) => {
     return { pr, login, email };
   }
 };
+var parseSlackUserIds = (value) => (value ?? "").split(/[\s,]+/).filter(Boolean);
 var openChannel = async ({
   token,
   teamId = "",
-  sreAgentSlackId,
+  additionalSlackUserIds = [],
   channelPrefix = "release",
   sha,
   prNumbers,
@@ -23354,7 +23355,7 @@ var openChannel = async ({
         throw error;
       channel = (await slackApi(token, "conversations.create", { name: `${name.slice(0, 70)}-${runId}`.slice(0, 80), team_id: teamId })).channel?.id;
     }
-    const invitees = [...new Set([...passengers.map(({ slackId }) => slackId), sreAgentSlackId].filter(Boolean))];
+    const invitees = [...new Set([...passengers.map(({ slackId }) => slackId), ...additionalSlackUserIds].filter(Boolean))];
     if (channel && invitees.length) {
       await slackApi(token, "conversations.invite", { channel, users: invitees.join(","), force: "true" }).catch((error) => warning(error.message));
     }
@@ -23413,11 +23414,11 @@ var requestAnalysis = async ({
   channel,
   sha,
   prompt,
-  sreAgentSlackId = ""
+  additionalSlackUserIds = []
 }) => {
   if (!channel)
     return;
-  const text = (prompt ?? "").replaceAll("{sha}", sha).replaceAll("{short_sha}", shortSha(sha)).replaceAll("{repo}", context2.repo.repo).replaceAll("{sre_agent_slack_id}", sreAgentSlackId);
+  const text = (prompt ?? "").replaceAll("{sha}", sha).replaceAll("{short_sha}", shortSha(sha)).replaceAll("{repo}", context2.repo.repo).replaceAll("{slack_user_ids}", additionalSlackUserIds.map((id) => `<@${id}>`).join(" "));
   if (text)
     await postToChannel(token, channel, text.slice(0, 3000));
 };
@@ -23457,7 +23458,7 @@ var run = async () => {
         const result = await openChannel({
           token: slackToken,
           teamId: getInput("slack_team_id"),
-          sreAgentSlackId: getInput("sre_agent_slack_id"),
+          additionalSlackUserIds: parseSlackUserIds(getInput("additional_slack_user_ids")),
           channelPrefix: getInput("channel_prefix"),
           sha: getInput("sha"),
           prNumbers: JSON.parse(getInput("pr_numbers") || "[]"),
@@ -23475,7 +23476,7 @@ var run = async () => {
           channel: getInput("channel"),
           sha: getInput("sha"),
           prompt: getInput("analysis_prompt"),
-          sreAgentSlackId: getInput("sre_agent_slack_id")
+          additionalSlackUserIds: parseSlackUserIds(getInput("additional_slack_user_ids"))
         });
         return;
       case "archive":
@@ -23503,4 +23504,4 @@ var run = async () => {
 };
 run();
 
-//# debugId=FA1070A1F623075164756E2164756E21
+//# debugId=3F400878FBE94F5164756E2164756E21

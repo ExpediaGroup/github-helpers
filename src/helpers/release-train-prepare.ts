@@ -16,7 +16,7 @@ import { context } from '@actions/github';
 import { HelperInputs } from '../types/generated';
 import { octokit } from '../octokit';
 import { getReleaseTrainCandidates, releaseDescription, selectVersionWithImage, shortSha } from '../utils/release-train';
-import { openChannel, postToChannel } from '../utils/release-train-slack';
+import { openChannel, parseSlackUserIds, postToChannel } from '../utils/release-train-slack';
 
 export class ReleaseTrainPrepare extends HelperInputs {
   declare image?: string;
@@ -25,8 +25,8 @@ export class ReleaseTrainPrepare extends HelperInputs {
   declare max_train_duration_hours?: string;
   declare slack_token?: string;
   declare slack_team_id?: string;
-  declare sre_agent_slack_id?: string;
   declare channel_prefix?: string;
+  declare additional_slack_user_ids?: string;
   declare target_url?: string;
 }
 
@@ -77,7 +77,7 @@ export const releaseTrainPrepare = async (inputs: ReleaseTrainPrepare) => {
     const { channel, passengers } = await openChannel({
       token: inputs.slack_token,
       teamId: inputs.slack_team_id,
-      sreAgentSlackId: inputs.sre_agent_slack_id,
+      additionalSlackUserIds: parseSlackUserIds(inputs.additional_slack_user_ids),
       channelPrefix: inputs.channel_prefix,
       sha: version,
       prNumbers: candidates.pendingPrs.map(({ pr }) => pr),

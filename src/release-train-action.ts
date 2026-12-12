@@ -15,7 +15,7 @@ import * as core from '@actions/core';
 import { context } from '@actions/github';
 import { octokit } from './octokit';
 import { departTrain } from './utils/release-train-depart';
-import { archiveChannel, openChannel, postToChannel, requestAnalysis } from './utils/release-train-slack';
+import { archiveChannel, openChannel, parseSlackUserIds, postToChannel, requestAnalysis } from './utils/release-train-slack';
 
 const run = async () => {
   try {
@@ -27,7 +27,7 @@ const run = async () => {
         const result = await openChannel({
           token: slackToken,
           teamId: core.getInput('slack_team_id'),
-          sreAgentSlackId: core.getInput('sre_agent_slack_id'),
+          additionalSlackUserIds: parseSlackUserIds(core.getInput('additional_slack_user_ids')),
           channelPrefix: core.getInput('channel_prefix'),
           sha: core.getInput('sha'),
           prNumbers: JSON.parse(core.getInput('pr_numbers') || '[]') as number[],
@@ -45,7 +45,7 @@ const run = async () => {
           channel: core.getInput('channel'),
           sha: core.getInput('sha'),
           prompt: core.getInput('analysis_prompt'),
-          sreAgentSlackId: core.getInput('sre_agent_slack_id')
+          additionalSlackUserIds: parseSlackUserIds(core.getInput('additional_slack_user_ids'))
         });
         return;
       case 'archive':

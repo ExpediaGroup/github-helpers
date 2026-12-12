@@ -353,7 +353,7 @@ Additionally, the following parameters can be used for additional control over t
 
 - Works out whether a release train may leave and returns one JSON state for the rest of the workflow.
 - Selects the newest pending commit whose image exists. `image` is a template with `{repo}` and `{sha}` placeholders.
-- Opens the train channel, invites the passengers and `sre_agent_slack_id`, and creates the production deployment with the channel in its payload.
+- Opens the train channel, invites the passengers and `additional_slack_user_ids`, and creates the production deployment with the channel in its payload.
 - Returns `shouldDeploy`, `version`, `previousSha`, `description`, `slackChannel`, `passengers`, `pendingPrs` and `pendingShas`.
 
 ## Release train workflows
@@ -397,8 +397,8 @@ jobs:
             slack_token: ${{ secrets.SLACK_BOT_TOKEN }}
         with:
             sha: ${{ github.event.client_payload.sha }}
-            sre_agent_slack_id: U0123456789
-            analysis_prompt: '<@{sre_agent_slack_id}> Investigate the {repo} release of {short_sha}.'
+            additional_slack_user_ids: U0123456789,U0987654321
+            analysis_prompt: '{slack_user_ids} Investigate the {repo} release of {short_sha}.'
 ```
 
 ## Legal

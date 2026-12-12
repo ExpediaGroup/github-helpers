@@ -7,12 +7,12 @@ on:
         description: The commit of the crashed release train
         required: true
         type: string
-      sre_agent_slack_id:
-        description: The Slack user id of the agent that analyzes releases
+      additional_slack_user_ids:
+        description: A comma-separated list of Slack user ids to mention in the release train channel
         required: false
         type: string
       analysis_prompt:
-        description: The analysis request posted to the channel. Supports {sha}, {short_sha}, {repo} and {sre_agent_slack_id}
+        description: The analysis request posted to the channel. Supports {sha}, {short_sha}, {repo} and {slack_user_ids}
         required: false
         type: string
       crash_text:
@@ -86,5 +86,5 @@ jobs:
           slack_token: ${{ secrets.slack_token }}
           channel: ${{ steps.mark.outputs.slack_channel }}
           sha: ${{ inputs.sha }}
-          sre_agent_slack_id: ${{ inputs.sre_agent_slack_id }}
+          additional_slack_user_ids: ${{ inputs.additional_slack_user_ids }}
           analysis_prompt: ${{ inputs.analysis_prompt }}

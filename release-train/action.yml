@@ -15,8 +15,8 @@ inputs:
   slack_team_id:
     description: 'The Slack team id'
     required: false
-  sre_agent_slack_id:
-    description: 'The Slack user id of the agent that analyzes releases'
+  additional_slack_user_ids:
+    description: 'A comma-separated list of Slack user ids to invite to release train channels'
     required: false
   channel:
     description: 'A Slack channel id'
@@ -31,7 +31,7 @@ inputs:
     description: 'A JSON list of pull request numbers'
     required: false
   analysis_prompt:
-    description: 'The analysis request posted to the channel'
+    description: 'The analysis request posted to the channel. Supports {sha}, {short_sha}, {repo} and {slack_user_ids}'
     required: false
   text:
     description: 'The text to post'

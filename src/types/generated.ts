@@ -71,7 +71,7 @@ export class HelperInputs {
   declare payload?: string;
   declare slack_token?: string;
   declare slack_team_id?: string;
-  declare sre_agent_slack_id?: string;
+  declare additional_slack_user_ids?: string;
   declare channel_prefix?: string;
   declare image?: string;
   declare max_train_duration_hours?: string;
