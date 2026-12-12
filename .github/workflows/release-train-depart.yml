@@ -1,0 +1,32 @@
+name: Release Train Depart
+
+on:
+  workflow_call:
+    inputs:
+      train_state:
+        description: The JSON state returned by the prepare operation
+        required: true
+        type: string
+      announcement:
+        description: The departure announcement posted to the channel. Supports {sha}, {short_sha}, {previous_sha}, {repo}, {passengers} and {changes}
+        required: false
+        type: string
+      runner:
+        description: The runner label
+        required: false
+        type: string
+        default: ubuntu-latest
+    secrets:
+      slack_token:
+        required: true
+
+jobs:
+  depart:
+    runs-on: ${{ inputs.runner }}
+    steps:
+      - uses: ExpediaGroup/github-helpers/.github/actions/release-train@v1
+        with:
+          operation: depart
+          train_state: ${{ inputs.train_state }}
+          announcement: ${{ inputs.announcement }}
+          slack_token: ${{ secrets.slack_token }}
