@@ -91,7 +91,7 @@ jobs:
 
       - name: Post arrival
         if: steps.mark.outputs.slack_channel != ''
-        uses: ExpediaGroup/github-helpers/release-train@v1
+        uses: ExpediaGroup/github-helpers/.github/workflows/release-train@v1
         with:
           operation: post
           slack_token: ${{ secrets.slack_token }}
@@ -100,7 +100,7 @@ jobs:
 
       - name: Request release analysis
         if: steps.mark.outputs.was_crashed != 'true' && steps.mark.outputs.slack_channel != ''
-        uses: ExpediaGroup/github-helpers/release-train@v1
+        uses: ExpediaGroup/github-helpers/.github/workflows/release-train@v1
         with:
           operation: analysis
           slack_token: ${{ secrets.slack_token }}
@@ -109,7 +109,7 @@ jobs:
           analysis_prompt: ${{ inputs.message }}
 
       - name: Send next release train
-        uses: ExpediaGroup/github-helpers/release-train@v1
+        uses: ExpediaGroup/github-helpers/.github/workflows/release-train@v1
         with:
           operation: dispatch
 
@@ -155,7 +155,7 @@ jobs:
 
       - name: Post crash
         if: steps.mark.outputs.slack_channel != ''
-        uses: ExpediaGroup/github-helpers/release-train@v1
+        uses: ExpediaGroup/github-helpers/.github/workflows/release-train@v1
         with:
           operation: post
           slack_token: ${{ secrets.slack_token }}
@@ -164,7 +164,7 @@ jobs:
 
       - name: Request release analysis
         if: inputs.message != '' && steps.mark.outputs.slack_channel != ''
-        uses: ExpediaGroup/github-helpers/release-train@v1
+        uses: ExpediaGroup/github-helpers/.github/workflows/release-train@v1
         with:
           operation: analysis
           slack_token: ${{ secrets.slack_token }}
@@ -181,7 +181,7 @@ jobs:
         run: sleep $(( ${{ inputs.archive_delay_minutes }} * 60 ))
 
       - name: Archive release train channel
-        uses: ExpediaGroup/github-helpers/release-train@v1
+        uses: ExpediaGroup/github-helpers/.github/workflows/release-train@v1
         with:
           operation: archive
           slack_token: ${{ secrets.slack_token }}

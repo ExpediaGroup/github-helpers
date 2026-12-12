@@ -63,7 +63,7 @@ jobs:
     steps:
       - name: Prepare release train
         id: prepare
-        uses: ExpediaGroup/github-helpers/release-train@v1
+        uses: ExpediaGroup/github-helpers/.github/workflows/release-train@v1
         with:
           operation: prepare
           image: ${{ inputs.image }}
@@ -78,7 +78,7 @@ jobs:
 
       - name: Announce departure
         if: fromJSON(steps.prepare.outputs.output).shouldDeploy
-        uses: ExpediaGroup/github-helpers/release-train@v1
+        uses: ExpediaGroup/github-helpers/.github/workflows/release-train@v1
         with:
           operation: depart
           train_state: ${{ steps.prepare.outputs.output }}

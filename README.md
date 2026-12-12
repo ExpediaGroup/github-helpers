@@ -349,7 +349,7 @@ Additionally, the following parameters can be used for additional control over t
 
 ## Release train workflows
 
-`release-train-send.yml`, `release-train-prepare.yml`, `release-train-complete.yml` and `release-train-depart.yml` are reusable `workflow_call` workflows. They run the internal `ExpediaGroup/github-helpers/release-train` action, which is not exposed as a `helper` input.
+`release-train-send.yml`, `release-train-prepare.yml`, `release-train-complete.yml` and `release-train-depart.yml` are reusable `workflow_call` workflows. They run the internal `ExpediaGroup/github-helpers/.github/workflows/release-train` action, which is not exposed as a `helper` input.
 
 `release-train-prepare.yml` works out whether a release train may leave and returns one JSON state for the rest of the workflow. It selects the newest pending commit whose image exists (`image` is a template with `{repo}` and `{sha}` placeholders), opens the train channel, invites the passengers and `additional_slack_user_ids`, and creates the production deployment with the channel in its payload. The state contains `shouldDeploy`, `version`, `previousSha`, `description`, `slackChannel`, `passengers`, `pendingPrs` and `pendingShas`.
 
