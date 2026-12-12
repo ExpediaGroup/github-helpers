@@ -305,8 +305,6 @@ Additionally, the following parameters can be used for additional control over t
 
 ### [notify-pipeline-complete](.github/workflows/notify-pipeline-complete.yml)
 
-> Deprecated. Use the `release-train-complete` reusable workflow instead, driven by the prod pipeline's success and failure dispatch stages.
-
 - Sets a "pipeline" commit status to green for all open PRs
 - Pass `state` (e.g. `failure`) to report a state other than `success` on the deployment and commit statuses. Defaults to `success`.
 - Pass `sha` to mark the deployment for that commit instead of the newest deployment in the environment. Commit statuses are still set on open PRs (or merge queue commits when `merge_queue_enabled` is `true`).

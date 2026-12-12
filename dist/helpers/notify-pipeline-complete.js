@@ -1,7 +1,4 @@
 import {
-  warning
-} from "../main-yjnpkc8r.js";
-import {
   DEFAULT_PIPELINE_STATUS,
   DEFAULT_PIPELINE_DESCRIPTION,
   PRODUCTION_ENVIRONMENT
@@ -10,6 +7,7 @@ import {
   context
 } from "../main-97aqbx24.js";
 import"../main-6sabwhac.js";
+import"../main-yjnpkc8r.js";
 import {
   octokit
 } from "../main-rbsrtm83.js";
@@ -40,7 +38,6 @@ var notifyPipelineComplete = async ({
   state = "success",
   sha
 }) => {
-  warning("notify-pipeline-complete is deprecated and will be removed in a future major version. Use the release-train-complete reusable workflow instead.");
   const { data: deployments } = await octokit.repos.listDeployments({
     sha,
     environment,
@@ -88,4 +85,4 @@ export {
   notifyPipelineComplete
 };
 
-//# debugId=950D91F091EB3DB964756E2164756E21
+//# debugId=3185D1B530D6728564756E2164756E21
