@@ -44,8 +44,7 @@ const run = async () => {
           token: slackToken,
           channel: core.getInput('channel'),
           sha: core.getInput('sha'),
-          prompt: core.getInput('analysis_prompt'),
-          additionalSlackUserIds: parseSlackUserIds(core.getInput('additional_slack_user_ids'))
+          prompt: core.getInput('analysis_prompt')
         });
         return;
       case 'archive':

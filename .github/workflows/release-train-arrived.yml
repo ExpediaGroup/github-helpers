@@ -7,12 +7,8 @@ on:
         description: The commit of the release train to mark arrived. Leave empty for the latest release train.
         required: false
         type: string
-      additional_slack_user_ids:
-        description: A comma-separated list of Slack user ids to invite to the release train channel
-        required: false
-        type: string
       message:
-        description: The message posted when the release train arrives. Supports {sha}, {short_sha}, {repo} and {slack_user_ids}
+        description: The message posted when the release train arrives. Supports {sha}, {short_sha} and {repo}
         required: false
         type: string
       archive_delay_minutes:
@@ -106,7 +102,6 @@ jobs:
           slack_token: ${{ secrets.slack_token }}
           channel: ${{ steps.mark.outputs.slack_channel }}
           sha: ${{ steps.mark.outputs.sha }}
-          additional_slack_user_ids: ${{ inputs.additional_slack_user_ids }}
           analysis_prompt: ${{ inputs.message }}
 
       - name: Send next release train

@@ -23414,12 +23414,11 @@ var requestAnalysis = async ({
   token,
   channel,
   sha,
-  prompt,
-  additionalSlackUserIds = []
+  prompt
 }) => {
   if (!channel)
     return;
-  const text = (prompt ?? "").replaceAll("{sha}", sha).replaceAll("{short_sha}", shortSha(sha)).replaceAll("{repo}", context2.repo.repo).replaceAll("{slack_user_ids}", additionalSlackUserIds.map((id) => `<@${id}>`).join(" "));
+  const text = (prompt ?? "").replaceAll("{sha}", sha).replaceAll("{short_sha}", shortSha(sha)).replaceAll("{repo}", context2.repo.repo);
   if (text)
     await postToChannel(token, channel, text.slice(0, 3000));
 };
@@ -23476,8 +23475,7 @@ var run = async () => {
           token: slackToken,
           channel: getInput("channel"),
           sha: getInput("sha"),
-          prompt: getInput("analysis_prompt"),
-          additionalSlackUserIds: parseSlackUserIds(getInput("additional_slack_user_ids"))
+          prompt: getInput("analysis_prompt")
         });
         return;
       case "archive":
@@ -23505,4 +23503,4 @@ var run = async () => {
 };
 run();
 
-//# debugId=8C9BC9FC3821167064756E2164756E21
+//# debugId=3E3D1E26321B711664756E2164756E21

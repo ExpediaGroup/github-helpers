@@ -31,7 +31,7 @@ inputs:
     description: 'A JSON list of pull request numbers'
     required: false
   analysis_prompt:
-    description: 'The analysis request posted to the channel. Supports {sha}, {short_sha}, {repo} and {slack_user_ids}'
+    description: 'The analysis request posted to the channel. Supports {sha}, {short_sha} and {repo}'
     required: false
   text:
     description: 'The text to post'

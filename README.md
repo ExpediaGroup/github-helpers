@@ -391,7 +391,7 @@ jobs:
         with:
             sha: ${{ github.event.client_payload.sha }}
             additional_slack_user_ids: U0123456789,U0987654321
-            message: '{slack_user_ids} Investigate the {repo} release of {short_sha}.'
+            message: '<@U0123456789> Investigate the {repo} release of {short_sha}.'
 ```
 
 ## Legal

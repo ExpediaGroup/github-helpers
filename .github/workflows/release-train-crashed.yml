@@ -7,12 +7,8 @@ on:
         description: The commit of the crashed release train
         required: true
         type: string
-      additional_slack_user_ids:
-        description: A comma-separated list of Slack user ids to mention in the release train channel
-        required: false
-        type: string
       message:
-        description: The message posted when the release train crashes. Supports {sha}, {short_sha}, {repo} and {slack_user_ids}
+        description: The message posted when the release train crashes. Supports {sha}, {short_sha} and {repo}
         required: false
         type: string
       crash_text:
@@ -86,5 +82,4 @@ jobs:
           slack_token: ${{ secrets.slack_token }}
           channel: ${{ steps.mark.outputs.slack_channel }}
           sha: ${{ inputs.sha }}
-          additional_slack_user_ids: ${{ inputs.additional_slack_user_ids }}
           analysis_prompt: ${{ inputs.message }}

@@ -166,20 +166,14 @@ export const requestAnalysis = async ({
   token,
   channel,
   sha,
-  prompt,
-  additionalSlackUserIds = []
+  prompt
 }: {
   token: string;
   channel: string;
   sha: string;
   prompt?: string;
-  additionalSlackUserIds?: string[];
 }) => {
   if (!channel) return;
-  const text = (prompt ?? '')
-    .replaceAll('{sha}', sha)
-    .replaceAll('{short_sha}', shortSha(sha))
-    .replaceAll('{repo}', context.repo.repo)
-    .replaceAll('{slack_user_ids}', additionalSlackUserIds.map(id => `<@${id}>`).join(' '));
+  const text = (prompt ?? '').replaceAll('{sha}', sha).replaceAll('{short_sha}', shortSha(sha)).replaceAll('{repo}', context.repo.repo);
   if (text) await postToChannel(token, channel, text.slice(0, 3000));
 };
