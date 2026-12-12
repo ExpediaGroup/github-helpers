@@ -23997,7 +23997,7 @@ var baseUrl2 = process.env.GITHUB_API_URL || "https://api.github.com";
 var OctokitWithPlugins = Octokit.plugin(restEndpointMethods, retry, logging);
 var { rest: octokit, graphql: octokitGraphql } = new OctokitWithPlugins({ auth: githubToken, baseUrl: baseUrl2 });
 
-// src/utils/release-train.ts
+// src/release-train/release-train.ts
 var shortSha = (sha) => sha.slice(0, 7);
 var prNumberOf = (commit) => Number(commit.commit.message.match(/\(#(\d+)\)/)?.[1]) || undefined;
 var trainChannelOf = (deployment) => {
@@ -24113,7 +24113,7 @@ var releaseDescription = async ({
   }, "");
 };
 
-// src/utils/release-train-comment.ts
+// src/release-train/release-train-comment.ts
 var DEFAULT_TRAIN_STATUS_MARKER = "<!-- release-train-status -->";
 var listAllComments = async (issue_number) => {
   const comments = [];
@@ -24143,7 +24143,7 @@ ${body}`;
   return octokit.issues.updateComment({ comment_id: existing.id, body: fullBody, ...context2.repo });
 };
 
-// src/utils/release-train-slack.ts
+// src/release-train/release-train-slack.ts
 var slackApi = async (token, method, params) => {
   const response = await fetch(`https://slack.com/api/${method}`, {
     method: "POST",
@@ -24270,7 +24270,7 @@ var requestAnalysis = async ({
     await postToChannel(token, channel, text.slice(0, 3000));
 };
 
-// src/utils/release-train-depart.ts
+// src/release-train/release-train-depart.ts
 var departTrain = async ({
   trainState,
   slackToken,
@@ -24295,7 +24295,7 @@ var departTrain = async ({
   }
 };
 
-// src/utils/release-train-prepare.ts
+// src/release-train/release-train-prepare.ts
 var prepareTrain = async (inputs) => {
   const environment = inputs.environment ?? "production";
   const candidates = await getReleaseTrainCandidates({
@@ -24368,7 +24368,7 @@ var prepareTrain = async (inputs) => {
   return JSON.stringify(state);
 };
 
-// src/release-train-action.ts
+// src/release-train/release-train-action.ts
 var run = async () => {
   try {
     const operation = getInput("operation", { required: true });
@@ -24438,4 +24438,4 @@ var run = async () => {
 };
 run();
 
-//# debugId=52D930C60142F0C864756E2164756E21
+//# debugId=09A013491F3FD7AA64756E2164756E21

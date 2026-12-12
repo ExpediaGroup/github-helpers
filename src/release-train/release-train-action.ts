@@ -13,10 +13,10 @@ limitations under the License.
 
 import * as core from '@actions/core';
 import { context } from '@actions/github';
-import { octokit } from './octokit';
-import { departTrain } from './utils/release-train-depart';
-import { prepareTrain } from './utils/release-train-prepare';
-import { archiveChannel, openChannel, parseSlackUserIds, postToChannel, requestAnalysis } from './utils/release-train-slack';
+import { octokit } from '../octokit';
+import { departTrain } from './release-train-depart';
+import { prepareTrain } from './release-train-prepare';
+import { archiveChannel, openChannel, parseSlackUserIds, postToChannel, requestAnalysis } from './release-train-slack';
 
 const run = async () => {
   try {

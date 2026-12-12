@@ -19,7 +19,7 @@ setupMocks();
 const execGetExecOutput = mock(async () => ({ exitCode: 0, stdout: '', stderr: '' }));
 mock.module('@actions/exec', () => ({ getExecOutput: execGetExecOutput }));
 
-const { prepareTrain } = await import('../../src/utils/release-train-prepare');
+const { prepareTrain } = await import('../../src/release-train/release-train-prepare');
 const { octokit } = await import('../../src/octokit');
 const { context } = await import('@actions/github');
 
