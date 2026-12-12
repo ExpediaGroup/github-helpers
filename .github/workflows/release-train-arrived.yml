@@ -11,7 +11,7 @@ on:
         description: A comma-separated list of Slack user ids to invite to the release train channel
         required: false
         type: string
-      arrival_message:
+      message:
         description: The message posted when the release train arrives. Supports {sha}, {short_sha}, {repo} and {slack_user_ids}
         required: false
         type: string
@@ -107,7 +107,7 @@ jobs:
           channel: ${{ steps.mark.outputs.slack_channel }}
           sha: ${{ steps.mark.outputs.sha }}
           additional_slack_user_ids: ${{ inputs.additional_slack_user_ids }}
-          analysis_prompt: ${{ inputs.arrival_message }}
+          analysis_prompt: ${{ inputs.message }}
 
       - name: Send next release train
         uses: ExpediaGroup/github-helpers/release-train@v1
