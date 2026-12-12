@@ -11,8 +11,8 @@ on:
         description: A comma-separated list of Slack user ids to invite to the release train channel
         required: false
         type: string
-      analysis_prompt:
-        description: The analysis request posted to the channel. Supports {sha}, {short_sha}, {repo} and {slack_user_ids}
+      arrival_message:
+        description: The message posted when the release train arrives. Supports {sha}, {short_sha}, {repo} and {slack_user_ids}
         required: false
         type: string
       archive_delay_minutes:
@@ -20,11 +20,6 @@ on:
         required: false
         type: number
         default: 15
-      dispatch_next:
-        description: Dispatch the next release train once this one has arrived
-        required: false
-        type: boolean
-        default: true
       max_train_duration_hours:
         description: How long a release train may run before it is considered stalled
         required: false
@@ -112,10 +107,9 @@ jobs:
           channel: ${{ steps.mark.outputs.slack_channel }}
           sha: ${{ steps.mark.outputs.sha }}
           additional_slack_user_ids: ${{ inputs.additional_slack_user_ids }}
-          analysis_prompt: ${{ inputs.analysis_prompt }}
+          analysis_prompt: ${{ inputs.arrival_message }}
 
       - name: Send next release train
-        if: inputs.dispatch_next
         uses: ExpediaGroup/github-helpers/release-train@v1
         with:
           operation: dispatch
