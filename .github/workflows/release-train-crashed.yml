@@ -71,9 +71,8 @@ jobs:
 
       - name: Post crash
         if: steps.mark.outputs.slack_channel != ''
-        uses: ExpediaGroup/github-helpers@v1
+        uses: ExpediaGroup/github-helpers/release-train@v1
         with:
-          helper: release-train-slack
           operation: post
           slack_token: ${{ secrets.slack_token }}
           channel: ${{ steps.mark.outputs.slack_channel }}
@@ -81,9 +80,8 @@ jobs:
 
       - name: Request release analysis
         if: inputs.analysis_prompt != '' && steps.mark.outputs.slack_channel != ''
-        uses: ExpediaGroup/github-helpers@v1
+        uses: ExpediaGroup/github-helpers/release-train@v1
         with:
-          helper: release-train-slack
           operation: analysis
           slack_token: ${{ secrets.slack_token }}
           channel: ${{ steps.mark.outputs.slack_channel }}

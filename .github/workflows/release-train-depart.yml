@@ -24,9 +24,9 @@ jobs:
   depart:
     runs-on: ${{ inputs.runner }}
     steps:
-      - uses: ExpediaGroup/github-helpers@v1
+      - uses: ExpediaGroup/github-helpers/release-train@v1
         with:
-          helper: release-train-depart
+          operation: depart
           train_state: ${{ inputs.train_state }}
           slack_token: ${{ secrets.slack_token }}
           spinnaker_url: ${{ inputs.spinnaker_url }}

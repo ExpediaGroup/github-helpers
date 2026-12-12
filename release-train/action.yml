@@ -1,0 +1,59 @@
+name: Release Train
+description: Internal release train operations used by the reusable release train workflows.
+
+inputs:
+  operation:
+    description: 'The operation to perform: open, post, analysis, archive, depart or dispatch'
+    required: true
+  github_token:
+    description: 'The GitHub token'
+    required: false
+    default: ${{ github.token }}
+  slack_token:
+    description: 'A Slack bot token'
+    required: false
+  slack_team_id:
+    description: 'The Slack team id'
+    required: false
+  sre_agent_slack_id:
+    description: 'The Slack user id of the agent that analyzes releases'
+    required: false
+  channel:
+    description: 'A Slack channel id'
+    required: false
+  channel_prefix:
+    description: 'The prefix of release train Slack channel names'
+    required: false
+  sha:
+    description: 'The commit of the release train'
+    required: false
+  pr_numbers:
+    description: 'A JSON list of pull request numbers'
+    required: false
+  analysis_prompt:
+    description: 'The analysis request posted to the channel'
+    required: false
+  text:
+    description: 'The text to post'
+    required: false
+  train_state:
+    description: 'The JSON state returned by release-train-prepare'
+    required: false
+  spinnaker_url:
+    description: 'A base URL for Spinnaker executions'
+    required: false
+  event_type:
+    description: 'The repository dispatch event type'
+    required: false
+
+outputs:
+  output:
+    description: 'The output of the operation'
+
+runs:
+  using: node24
+  main: dist/release-train-action.js
+
+branding:
+  icon: git-branch
+  color: purple

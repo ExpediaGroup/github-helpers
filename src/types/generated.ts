@@ -72,18 +72,8 @@ export class HelperInputs {
   declare slack_token?: string;
   declare slack_team_id?: string;
   declare sre_agent_slack_id?: string;
-  declare analysis_prompt?: string;
-  declare channel?: string;
   declare channel_prefix?: string;
   declare image?: string;
-  declare train_state?: string;
-  declare operation?: string;
-  declare pr_numbers?: string;
-  declare text?: string;
-  declare marker?: string;
-  declare mode?: string;
-  declare event_type?: string;
-  declare spinnaker_url?: string;
   declare max_train_duration_hours?: string;
   declare branch?: string;
 }

@@ -96,9 +96,8 @@ jobs:
 
       - name: Post arrival
         if: steps.mark.outputs.slack_channel != ''
-        uses: ExpediaGroup/github-helpers@v1
+        uses: ExpediaGroup/github-helpers/release-train@v1
         with:
-          helper: release-train-slack
           operation: post
           slack_token: ${{ secrets.slack_token }}
           channel: ${{ steps.mark.outputs.slack_channel }}
@@ -106,9 +105,8 @@ jobs:
 
       - name: Request release analysis
         if: steps.mark.outputs.was_crashed != 'true' && steps.mark.outputs.slack_channel != ''
-        uses: ExpediaGroup/github-helpers@v1
+        uses: ExpediaGroup/github-helpers/release-train@v1
         with:
-          helper: release-train-slack
           operation: analysis
           slack_token: ${{ secrets.slack_token }}
           channel: ${{ steps.mark.outputs.slack_channel }}
@@ -118,9 +116,9 @@ jobs:
 
       - name: Send next release train
         if: inputs.dispatch_next
-        uses: ExpediaGroup/github-helpers@v1
+        uses: ExpediaGroup/github-helpers/release-train@v1
         with:
-          helper: dispatch-release-train
+          operation: dispatch
 
   archive:
     needs: arrived
@@ -131,9 +129,8 @@ jobs:
         run: sleep $(( ${{ inputs.archive_delay_minutes }} * 60 ))
 
       - name: Archive release train channel
-        uses: ExpediaGroup/github-helpers@v1
+        uses: ExpediaGroup/github-helpers/release-train@v1
         with:
-          helper: release-train-slack
           operation: archive
           slack_token: ${{ secrets.slack_token }}
           channel: ${{ needs.arrived.outputs.slack_channel }}

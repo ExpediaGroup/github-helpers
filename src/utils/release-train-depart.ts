@@ -11,18 +11,11 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-import { HelperInputs } from '../types/generated';
-import { shortSha } from '../utils/release-train';
-import { updateTrainStatusIfPresent } from '../utils/release-train-comment';
-import { announceTrain } from '../utils/release-train-slack';
+import { shortSha } from './release-train';
+import { updateTrainStatusIfPresent } from './release-train-comment';
+import { announceTrain } from './release-train-slack';
 
-export class ReleaseTrainDepart extends HelperInputs {
-  train_state = '';
-  slack_token = '';
-  declare spinnaker_url?: string;
-}
-
-type TrainState = {
+export type TrainState = {
   shouldDeploy: boolean;
   version: string;
   previousSha: string;
@@ -33,17 +26,25 @@ type TrainState = {
   pendingShas: string[];
 };
 
-export const releaseTrainDepart = async ({ train_state, slack_token, spinnaker_url }: ReleaseTrainDepart) => {
-  const state = JSON.parse(train_state) as TrainState;
-  if (!state.shouldDeploy) return '';
+export const departTrain = async ({
+  trainState,
+  slackToken,
+  spinnakerUrl
+}: {
+  trainState: string;
+  slackToken: string;
+  spinnakerUrl?: string;
+}) => {
+  const state = JSON.parse(trainState) as TrainState;
+  if (!state.shouldDeploy) return;
 
   await announceTrain({
-    token: slack_token,
+    token: slackToken,
     channel: state.slackChannel,
     sha: state.version,
     previousSha: state.previousSha,
     passengers: state.passengers,
-    spinnakerUrl: spinnaker_url
+    spinnakerUrl
   });
 
   const departedIndex = state.pendingShas.indexOf(state.version);
@@ -55,6 +56,4 @@ export const releaseTrainDepart = async ({ train_state, slack_token, spinnaker_u
         : `🚄 Queued behind the release train for \`${shortSha(state.version)}\`, which just left. It leaves on the next release train.`;
     await updateTrainStatusIfPresent({ issue_number: pr, body });
   }
-
-  return '';
 };
