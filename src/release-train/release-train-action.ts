@@ -27,6 +27,7 @@ const run = async () => {
       case 'prepare': {
         const result = await prepareTrain({
           version: core.getInput('version'),
+          prNumbers: core.getInput('pr_numbers') ? (JSON.parse(core.getInput('pr_numbers')) as number[]) : undefined,
           branch: core.getInput('branch'),
           environment: core.getInput('environment') || 'production',
           maxTrainDurationHours: Number(core.getInput('max_train_duration_hours') || 3),

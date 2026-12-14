@@ -16,6 +16,12 @@ import { setupMocks } from '../setup';
 
 setupMocks();
 
+const openChannel = mock(async () => ({ channel: 'C9', passengers: [] }));
+mock.module('../../src/release-train/release-train-slack', () => ({
+  openChannel,
+  postToChannel: mock(async () => {})
+}));
+
 const { prepareTrain } = await import('../../src/release-train/release-train-prepare');
 const { octokit } = await import('../../src/octokit');
 const { context } = await import('@actions/github');
@@ -67,6 +73,26 @@ describe('release-train-prepare', () => {
       payload: { slack_channel: '' },
       ...context.repo
     });
+  });
+
+  it('lists only the passengers the caller selected', async () => {
+    arrived();
+    statuses([{ state: 'success' }, { state: 'success' }]);
+    commits();
+
+    await prepareTrain({ version: 'sha-2', prNumbers: [102], slackToken: 'token' });
+
+    expect(openChannel).toHaveBeenCalledWith(expect.objectContaining({ prNumbers: [102] }));
+  });
+
+  it('lists every pending pull request as a passenger when none are selected', async () => {
+    arrived();
+    statuses([{ state: 'success' }, { state: 'success' }]);
+    commits();
+
+    await prepareTrain({ version: 'sha-2', slackToken: 'token' });
+
+    expect(openChannel).toHaveBeenCalledWith(expect.objectContaining({ prNumbers: [101, 102] }));
   });
 
   it('does not deploy when no version is provided', async () => {

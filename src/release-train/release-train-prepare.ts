@@ -19,6 +19,7 @@ import { openChannel, postToChannel } from './release-train-slack';
 
 export type PrepareTrain = {
   version?: string;
+  prNumbers?: number[];
   branch?: string;
   environment?: string;
   maxTrainDurationHours?: number;
@@ -69,6 +70,7 @@ export const prepareTrain = async (inputs: PrepareTrain) => {
   const version = inputs.version;
   state.version = version;
   state.description = await releaseDescription({ previousSha: candidates.lastTriggeredSha, version });
+  const passengerPrs = inputs.prNumbers ?? candidates.pendingPrs.map(({ pr }) => pr);
 
   if (inputs.slackToken) {
     const { channel, passengers } = await openChannel({
@@ -77,7 +79,7 @@ export const prepareTrain = async (inputs: PrepareTrain) => {
       additionalSlackUserIds: inputs.additionalSlackUserIds,
       channelPrefix: inputs.channelPrefix,
       sha: version,
-      prNumbers: candidates.pendingPrs.map(({ pr }) => pr),
+      prNumbers: passengerPrs,
       runId: context.runId
     });
     state.slackChannel = channel;
@@ -104,6 +106,6 @@ export const prepareTrain = async (inputs: PrepareTrain) => {
   }
 
   state.shouldDeploy = true;
-  core.info(`Release train for ${shortSha(version)} is ready to leave with ${candidates.pendingPrs.length} passenger(s).`);
+  core.info(`Release train for ${shortSha(version)} is ready to leave with ${passengerPrs.length} passenger(s).`);
   return JSON.stringify(state);
 };

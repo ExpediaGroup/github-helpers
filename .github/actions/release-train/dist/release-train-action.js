@@ -23579,6 +23579,7 @@ var prepareTrain = async (inputs) => {
   const version = inputs.version;
   state.version = version;
   state.description = await releaseDescription({ previousSha: candidates.lastTriggeredSha, version });
+  const passengerPrs = inputs.prNumbers ?? candidates.pendingPrs.map(({ pr }) => pr);
   if (inputs.slackToken) {
     const { channel, passengers } = await openChannel({
       token: inputs.slackToken,
@@ -23586,7 +23587,7 @@ var prepareTrain = async (inputs) => {
       additionalSlackUserIds: inputs.additionalSlackUserIds,
       channelPrefix: inputs.channelPrefix,
       sha: version,
-      prNumbers: candidates.pendingPrs.map(({ pr }) => pr),
+      prNumbers: passengerPrs,
       runId: context2.runId
     });
     state.slackChannel = channel;
@@ -23611,7 +23612,7 @@ var prepareTrain = async (inputs) => {
     });
   }
   state.shouldDeploy = true;
-  info(`Release train for ${shortSha(version)} is ready to leave with ${candidates.pendingPrs.length} passenger(s).`);
+  info(`Release train for ${shortSha(version)} is ready to leave with ${passengerPrs.length} passenger(s).`);
   return JSON.stringify(state);
 };
 
@@ -23624,6 +23625,7 @@ var run = async () => {
       case "prepare": {
         const result = await prepareTrain({
           version: getInput("version"),
+          prNumbers: getInput("pr_numbers") ? JSON.parse(getInput("pr_numbers")) : undefined,
           branch: getInput("branch"),
           environment: getInput("environment") || "production",
           maxTrainDurationHours: Number(getInput("max_train_duration_hours") || 3),
@@ -23685,4 +23687,4 @@ var run = async () => {
 };
 run();
 
-//# debugId=5D48B17C46BB8AA064756E2164756E21
+//# debugId=9EE3A54E50645CF264756E2164756E21
