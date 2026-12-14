@@ -7,6 +7,10 @@ on:
         description: The commit sha to deploy, selected by the caller
         required: false
         type: string
+      pr_numbers:
+        description: A JSON list of pull request numbers to list as passengers. Defaults to every merged pull request since the last release train
+        required: false
+        type: string
       branch:
         description: The branch release trains deploy from. Defaults to the repository default branch
         required: false
@@ -63,6 +67,7 @@ jobs:
         with:
           operation: prepare
           version: ${{ inputs.version }}
+          pr_numbers: ${{ inputs.pr_numbers }}
           branch: ${{ inputs.branch }}
           environment: ${{ inputs.environment }}
           max_train_duration_hours: ${{ inputs.max_train_duration_hours }}

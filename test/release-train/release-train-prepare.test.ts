@@ -20,6 +20,14 @@ const { prepareTrain } = await import('../../src/release-train/release-train-pre
 const { octokit } = await import('../../src/octokit');
 const { context } = await import('@actions/github');
 
+const slackFetch = () =>
+  mock(async (url: string) => {
+    const method = String(url).split('/api/')[1] ?? '';
+    if (method === 'users.lookupByEmail') return { json: async () => ({ ok: true, user: { id: 'USLACK' } }) };
+    if (method === 'conversations.create') return { json: async () => ({ ok: true, channel: { id: 'C9' } }) };
+    return { json: async () => ({ ok: true }) };
+  }) as unknown as typeof fetch;
+
 const deployment = (created_at: string) => ({ id: 123, sha: 'prev-sha', created_at, payload: JSON.stringify({ slack_channel: 'C1' }) });
 
 const arrived = () =>
@@ -43,6 +51,9 @@ const commits = () =>
 describe('release-train-prepare', () => {
   beforeEach(() => {
     mock.clearAllMocks();
+    globalThis.fetch = slackFetch();
+    (octokit.pulls.get as unknown as Mock<any>).mockImplementation(async () => ({ data: { user: { type: 'User', login: 'alice' } } }));
+    (octokit.users.getByUsername as unknown as Mock<any>).mockImplementation(async () => ({ data: { email: 'alice@example.com' } }));
     (octokit.repos.createDeployment as unknown as Mock<any>).mockImplementation(async () => ({ data: { ref: 'sha-2', id: 9 } }));
     (octokit.repos.createDeploymentStatus as unknown as Mock<any>).mockImplementation(async () => ({ data: {} }));
   });
@@ -67,6 +78,26 @@ describe('release-train-prepare', () => {
       payload: { slack_channel: '' },
       ...context.repo
     });
+  });
+
+  it('lists only the passengers the caller selected', async () => {
+    arrived();
+    statuses([{ state: 'success' }, { state: 'success' }]);
+    commits();
+
+    const result = JSON.parse(await prepareTrain({ version: 'sha-2', prNumbers: [102], slackToken: 'token' })) as any;
+
+    expect(result.passengers.map(({ pr }: { pr: number }) => pr)).toEqual([102]);
+  });
+
+  it('lists every pending pull request as a passenger when none are selected', async () => {
+    arrived();
+    statuses([{ state: 'success' }, { state: 'success' }]);
+    commits();
+
+    const result = JSON.parse(await prepareTrain({ version: 'sha-2', slackToken: 'token' })) as any;
+
+    expect(result.passengers.map(({ pr }: { pr: number }) => pr)).toEqual([101, 102]);
   });
 
   it('does not deploy when no version is provided', async () => {

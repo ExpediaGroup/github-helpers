@@ -23331,10 +23331,11 @@ var getReleaseTrainCandidates = async ({
   };
 };
 var prNumbersOf = (commits) => commits.map(({ commit }) => commit.message.match(/\(#(\d+)\)/)?.[1]).filter(Boolean);
+var MAX_DESCRIPTION_PULL_REQUESTS = 20;
 var releaseDescription = async ({
   previousSha,
   version,
-  maxCharacters = 50
+  maxPullRequests = MAX_DESCRIPTION_PULL_REQUESTS
 }) => {
   let commits;
   if (previousSha) {
@@ -23354,12 +23355,10 @@ var releaseDescription = async ({
     const { data } = await octokit.repos.getCommit({ ref: version, ...context2.repo });
     commits = [data];
   }
-  return prNumbersOf(commits).reduce((output, prNumber, index) => {
-    if (output.endsWith("..."))
-      return output;
-    const next = `${output}${index ? ", " : ""}#${prNumber}`;
-    return next.length > maxCharacters ? `${output}...` : next;
-  }, "");
+  const prNumbers = prNumbersOf(commits);
+  const listed = prNumbers.slice(0, maxPullRequests);
+  const description = listed.map((prNumber) => `#${prNumber}`).join(", ");
+  return prNumbers.length > listed.length ? `${description}...` : description;
 };
 
 // src/release-train/release-train-comment.ts
@@ -23579,6 +23578,7 @@ var prepareTrain = async (inputs) => {
   const version = inputs.version;
   state.version = version;
   state.description = await releaseDescription({ previousSha: candidates.lastTriggeredSha, version });
+  const passengerPrs = inputs.prNumbers ?? candidates.pendingPrs.map(({ pr }) => pr);
   if (inputs.slackToken) {
     const { channel, passengers } = await openChannel({
       token: inputs.slackToken,
@@ -23586,7 +23586,7 @@ var prepareTrain = async (inputs) => {
       additionalSlackUserIds: inputs.additionalSlackUserIds,
       channelPrefix: inputs.channelPrefix,
       sha: version,
-      prNumbers: candidates.pendingPrs.map(({ pr }) => pr),
+      prNumbers: passengerPrs,
       runId: context2.runId
     });
     state.slackChannel = channel;
@@ -23611,7 +23611,7 @@ var prepareTrain = async (inputs) => {
     });
   }
   state.shouldDeploy = true;
-  info(`Release train for ${shortSha(version)} is ready to leave with ${candidates.pendingPrs.length} passenger(s).`);
+  info(`Release train for ${shortSha(version)} is ready to leave with ${passengerPrs.length} passenger(s).`);
   return JSON.stringify(state);
 };
 
@@ -23624,6 +23624,7 @@ var run = async () => {
       case "prepare": {
         const result = await prepareTrain({
           version: getInput("version"),
+          prNumbers: getInput("pr_numbers") ? JSON.parse(getInput("pr_numbers")) : undefined,
           branch: getInput("branch"),
           environment: getInput("environment") || "production",
           maxTrainDurationHours: Number(getInput("max_train_duration_hours") || 3),
@@ -23685,4 +23686,4 @@ var run = async () => {
 };
 run();
 
-//# debugId=5D48B17C46BB8AA064756E2164756E21
+//# debugId=C38EA29D7B3F121F64756E2164756E21

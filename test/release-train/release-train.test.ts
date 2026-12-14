@@ -16,7 +16,7 @@ import { setupMocks } from '../setup';
 
 setupMocks();
 
-const { getReleaseTrainCandidates } = await import('../../src/release-train/release-train');
+const { getReleaseTrainCandidates, releaseDescription } = await import('../../src/release-train/release-train');
 const { octokit } = await import('../../src/octokit');
 const { context } = await import('@actions/github');
 
@@ -103,5 +103,42 @@ describe('getReleaseTrainCandidates', () => {
     (octokit.repos.listDeploymentStatuses as unknown as Mock<any>).mockImplementation(async () => ({ data: [{ state: 'success' }] }));
 
     expect((await getReleaseTrainCandidates({})).trainAhead).toBe('stalled');
+  });
+});
+
+describe('releaseDescription', () => {
+  const commitsOf = (count: number) =>
+    Array.from({ length: count }, (_, index) => ({
+      sha: `sha-${index}`,
+      commit: { message: `feat: change (#${100 + index})` }
+    }));
+
+  const compare = (commits: { sha: string; commit: { message: string } }[]) =>
+    (octokit.repos.compareCommitsWithBasehead as unknown as Mock<any>).mockImplementation(async () => ({
+      data: { status: 'ahead', total_commits: commits.length, commits }
+    }));
+
+  it('lists up to twenty pull requests', async () => {
+    compare(commitsOf(10));
+
+    const result = await releaseDescription({ previousSha: 'last-sha', version: 'sha-9' });
+
+    expect(result).toBe(
+      commitsOf(10)
+        .map((_, index) => `#${100 + index}`)
+        .join(', ')
+    );
+  });
+
+  it('truncates after twenty pull requests', async () => {
+    compare(commitsOf(40));
+
+    const result = await releaseDescription({ previousSha: 'last-sha', version: 'sha-39' });
+
+    expect(result).toBe(
+      `${commitsOf(20)
+        .map((_, index) => `#${100 + index}`)
+        .join(', ')}...`
+    );
   });
 });
