@@ -1,0 +1,73 @@
+name: Release Train Prepare
+
+on:
+  workflow_call:
+    inputs:
+      image:
+        description: An image reference template with {repo} and {sha} placeholders
+        required: false
+        type: string
+      branch:
+        description: The branch release trains deploy from. Defaults to the repository default branch
+        required: false
+        type: string
+      environment:
+        description: The deployment environment
+        required: false
+        type: string
+        default: production
+      max_train_duration_hours:
+        description: How long a release train may run before it is considered stalled
+        required: false
+        type: number
+        default: 3
+      slack_team_id:
+        description: The Slack team id used when creating release train channels
+        required: false
+        type: string
+      additional_slack_user_ids:
+        description: A comma-separated list of Slack user ids to invite to the release train channel
+        required: false
+        type: string
+      channel_prefix:
+        description: The prefix of release train Slack channel names
+        required: false
+        type: string
+        default: release
+      target_url:
+        description: A URL for the deployment
+        required: false
+        type: string
+      runner:
+        description: The runner label
+        required: false
+        type: string
+        default: ubuntu-latest
+    secrets:
+      slack_token:
+        required: false
+    outputs:
+      train_state:
+        description: The JSON state for the depart operation
+        value: ${{ jobs.prepare.outputs.train_state }}
+
+jobs:
+  prepare:
+    runs-on: ${{ inputs.runner }}
+    outputs:
+      train_state: ${{ steps.prepare.outputs.output }}
+    steps:
+      - name: Prepare release train
+        id: prepare
+        uses: ExpediaGroup/github-helpers/.github/actions/release-train@v1
+        with:
+          operation: prepare
+          image: ${{ inputs.image }}
+          branch: ${{ inputs.branch }}
+          environment: ${{ inputs.environment }}
+          max_train_duration_hours: ${{ inputs.max_train_duration_hours }}
+          slack_token: ${{ secrets.slack_token }}
+          slack_team_id: ${{ inputs.slack_team_id }}
+          additional_slack_user_ids: ${{ inputs.additional_slack_user_ids }}
+          channel_prefix: ${{ inputs.channel_prefix }}
+          target_url: ${{ inputs.target_url }}

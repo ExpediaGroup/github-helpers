@@ -347,6 +347,16 @@ Additionally, the following parameters can be used for additional control over t
 -
 - Updates the result of a previous PR check tied to a commit status.
 
+## Release train workflows
+
+`release-train-send.yml`, `release-train-prepare.yml`, `release-train-complete.yml` and `release-train-depart.yml` are reusable `workflow_call` workflows. They run the internal `ExpediaGroup/github-helpers/.github/actions/release-train` action, which is not exposed as a `helper` input.
+
+`release-train-prepare.yml` works out whether a release train may leave and returns one JSON state for the rest of the workflow. It selects the newest pending commit whose image exists (`image` is a template with `{repo}` and `{sha}` placeholders), opens the train channel, invites the passengers and `additional_slack_user_ids`, and creates the production deployment with the channel in its payload. The state contains `shouldDeploy`, `version`, `previousSha`, `description`, `slackChannel`, `passengers`, `pendingPrs` and `pendingShas`.
+
+`release-train-send.yml` prepares the train, opens the channel and announces the departure in one job, then returns the state so the caller triggers its own pipeline. Pass `announcement` to replace the default departure message; it supports `{sha}`, `{short_sha}`, `{previous_sha}`, `{repo}`, `{passengers}` and `{changes}`. Because the departure is announced before the pipeline is triggered, a failed trigger does not undo the announcement. To announce only after the pipeline starts successfully, use `release-train-prepare.yml` and `release-train-depart.yml` with the trigger job between them.
+
+`release-train-complete.yml` marks the deployment arrived or crashed based on the dispatch payload, posts to the train channel, requests the analysis, dispatches the next train on arrival and archives the channel after `archive_delay_minutes`. Pass `message` as the analysis request, supporting `{sha}`, `{short_sha}` and `{repo}`, and `crash_text` to replace the default crash message.
+
 ## Legal
 
 This project is available under the [Apache 2.0 License](http://www.apache.org/licenses/LICENSE-2.0.html).
