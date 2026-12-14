@@ -16,9 +16,6 @@ import { setupMocks } from '../setup';
 
 setupMocks();
 
-const execGetExecOutput = mock(async () => ({ exitCode: 0, stdout: '', stderr: '' }));
-mock.module('@actions/exec', () => ({ getExecOutput: execGetExecOutput }));
-
 const { prepareTrain } = await import('../../src/release-train/release-train-prepare');
 const { octokit } = await import('../../src/octokit');
 const { context } = await import('@actions/github');
@@ -48,25 +45,20 @@ describe('release-train-prepare', () => {
     mock.clearAllMocks();
     (octokit.repos.createDeployment as unknown as Mock<any>).mockImplementation(async () => ({ data: { ref: 'sha-2', id: 9 } }));
     (octokit.repos.createDeploymentStatus as unknown as Mock<any>).mockImplementation(async () => ({ data: {} }));
-    (execGetExecOutput as unknown as Mock<any>).mockImplementation(async () => ({ exitCode: 0, stdout: '', stderr: '' }));
   });
 
-  it('selects the newest commit with an image', async () => {
+  it('deploys the version the caller selected', async () => {
     arrived();
     statuses([{ state: 'success' }, { state: 'success' }]);
     commits();
 
-    const result = JSON.parse(await prepareTrain({ image: 'host/lib/{repo}:{sha}' })) as any;
+    const result = JSON.parse(await prepareTrain({ version: 'sha-2' })) as any;
 
     expect(result.shouldDeploy).toBe(true);
     expect(result.trainAhead).toBe('arrived');
     expect(result.version).toBe('sha-2');
     expect(result.description).toBe('#101, #102');
     expect(result.previousSha).toBe('prev-sha');
-    expect(execGetExecOutput).toHaveBeenCalled();
-    const [command, args] = (execGetExecOutput as unknown as Mock<any>).mock.calls[0] ?? [];
-    expect(command).toBe('docker');
-    expect(args).toEqual(['manifest', 'inspect', 'host/lib/repo:sha-2']);
     expect(octokit.repos.createDeployment).toHaveBeenCalledWith({
       ref: 'sha-2',
       environment: 'production',
@@ -77,13 +69,12 @@ describe('release-train-prepare', () => {
     });
   });
 
-  it('does not deploy when no commit has an image', async () => {
+  it('does not deploy when no version is provided', async () => {
     arrived();
     statuses([{ state: 'success' }, { state: 'success' }]);
     commits();
-    (execGetExecOutput as unknown as Mock<any>).mockImplementation(async () => ({ exitCode: 1, stdout: '', stderr: 'no such manifest' }));
 
-    const result = JSON.parse(await prepareTrain({ image: 'host/lib/{repo}:{sha}' })) as any;
+    const result = JSON.parse(await prepareTrain({})) as any;
 
     expect(result.shouldDeploy).toBe(false);
     expect(result.version).toBe('');
@@ -94,7 +85,7 @@ describe('release-train-prepare', () => {
     statuses([{ state: 'success' }]);
     commits();
 
-    const result = JSON.parse(await prepareTrain({ image: 'host/lib/{repo}:{sha}' })) as any;
+    const result = JSON.parse(await prepareTrain({ version: 'sha-2' })) as any;
 
     expect(result.trainAhead).toBe('running');
     expect(result.shouldDeploy).toBe(false);

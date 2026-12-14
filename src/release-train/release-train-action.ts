@@ -26,7 +26,7 @@ const run = async () => {
     switch (operation) {
       case 'prepare': {
         const result = await prepareTrain({
-          image: core.getInput('image'),
+          version: core.getInput('version'),
           branch: core.getInput('branch'),
           environment: core.getInput('environment') || 'production',
           maxTrainDurationHours: Number(core.getInput('max_train_duration_hours') || 3),
