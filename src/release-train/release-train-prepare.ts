@@ -14,11 +14,11 @@ limitations under the License.
 import * as core from '@actions/core';
 import { context } from '@actions/github';
 import { octokit } from '../octokit';
-import { getReleaseTrainCandidates, releaseDescription, selectVersionWithImage, shortSha } from './release-train';
+import { getReleaseTrainCandidates, releaseDescription, shortSha } from './release-train';
 import { openChannel, postToChannel } from './release-train-slack';
 
 export type PrepareTrain = {
-  image?: string;
+  version?: string;
   branch?: string;
   environment?: string;
   maxTrainDurationHours?: number;
@@ -61,14 +61,12 @@ export const prepareTrain = async (inputs: PrepareTrain) => {
   }
 
   if (candidates.trainAhead !== 'arrived') return JSON.stringify(state);
-  if (!inputs.image) {
-    core.info('No image template provided, so no version was selected.');
+  if (!inputs.version) {
+    core.info('No version was provided, so no deployment is triggered.');
     return JSON.stringify(state);
   }
 
-  const version = await selectVersionWithImage({ commits: candidates.pendingCommits, image: inputs.image });
-  if (!version) return JSON.stringify(state);
-
+  const version = inputs.version;
   state.version = version;
   state.description = await releaseDescription({ previousSha: candidates.lastTriggeredSha, version });
 

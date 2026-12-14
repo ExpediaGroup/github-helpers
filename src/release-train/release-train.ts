@@ -11,8 +11,6 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-import * as core from '@actions/core';
-import * as exec from '@actions/exec';
 import { context } from '@actions/github';
 import { octokit } from '../octokit';
 
@@ -112,23 +110,6 @@ export const getReleaseTrainCandidates = async ({
       .filter((entry): entry is { pr: number; sha: string } => entry.pr !== undefined),
     commitsInReverseChronologicalOrder: [...pendingShas].reverse().join(' ')
   };
-};
-
-export const selectVersionWithImage = async ({ commits, image }: { commits: ReleaseTrainCommit[]; image: string }) => {
-  for (const { sha } of [...commits].reverse()) {
-    const reference = image.replaceAll('{repo}', context.repo.repo).replaceAll('{sha}', sha);
-    const { exitCode, stderr } = await exec.getExecOutput('docker', ['manifest', 'inspect', reference], {
-      ignoreReturnCode: true,
-      silent: true
-    });
-    if (exitCode === 0) return sha;
-    if (!/no such manifest|manifest unknown/i.test(stderr)) {
-      core.setFailed(`Could not check for a docker image for ${sha}: ${stderr.trim()}`);
-      return undefined;
-    }
-  }
-  core.info('No new docker image found. Skipping deployment.');
-  return undefined;
 };
 
 const prNumbersOf = (commits: ReleaseTrainCommit[]) =>

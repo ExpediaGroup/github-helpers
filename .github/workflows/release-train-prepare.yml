@@ -3,8 +3,8 @@ name: Release Train Prepare
 on:
   workflow_call:
     inputs:
-      image:
-        description: An image reference template with {repo} and {sha} placeholders
+      version:
+        description: The commit sha to deploy, selected by the caller
         required: false
         type: string
       branch:
@@ -62,7 +62,7 @@ jobs:
         uses: ExpediaGroup/github-helpers/.github/actions/release-train@v1
         with:
           operation: prepare
-          image: ${{ inputs.image }}
+          version: ${{ inputs.version }}
           branch: ${{ inputs.branch }}
           environment: ${{ inputs.environment }}
           max_train_duration_hours: ${{ inputs.max_train_duration_hours }}

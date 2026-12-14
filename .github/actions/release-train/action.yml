@@ -24,8 +24,8 @@ inputs:
   channel_prefix:
     description: 'The prefix of release train Slack channel names'
     required: false
-  image:
-    description: 'An image reference template with {repo} and {sha} placeholders'
+  version:
+    description: 'The commit sha to deploy, selected by the caller'
     required: false
   branch:
     description: 'The branch release trains deploy from. Defaults to the repository default branch'
