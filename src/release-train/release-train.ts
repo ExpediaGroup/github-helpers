@@ -115,10 +115,12 @@ export const getReleaseTrainCandidates = async ({
 const prNumbersOf = (commits: ReleaseTrainCommit[]) =>
   commits.map(({ commit }) => commit.message.match(/\(#(\d+)\)/)?.[1]).filter(Boolean) as string[];
 
+const MAX_DESCRIPTION_CHARACTERS = 2048;
+
 export const releaseDescription = async ({
   previousSha,
   version,
-  maxCharacters = 50
+  maxCharacters = MAX_DESCRIPTION_CHARACTERS
 }: {
   previousSha: string;
   version: string;

@@ -23331,10 +23331,11 @@ var getReleaseTrainCandidates = async ({
   };
 };
 var prNumbersOf = (commits) => commits.map(({ commit }) => commit.message.match(/\(#(\d+)\)/)?.[1]).filter(Boolean);
+var MAX_DESCRIPTION_CHARACTERS = 2048;
 var releaseDescription = async ({
   previousSha,
   version,
-  maxCharacters = 50
+  maxCharacters = MAX_DESCRIPTION_CHARACTERS
 }) => {
   let commits;
   if (previousSha) {
@@ -23687,4 +23688,4 @@ var run = async () => {
 };
 run();
 
-//# debugId=9EE3A54E50645CF264756E2164756E21
+//# debugId=02FA2C58053B31A664756E2164756E21
