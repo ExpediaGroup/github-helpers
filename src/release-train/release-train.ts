@@ -115,16 +115,16 @@ export const getReleaseTrainCandidates = async ({
 const prNumbersOf = (commits: ReleaseTrainCommit[]) =>
   commits.map(({ commit }) => commit.message.match(/\(#(\d+)\)/)?.[1]).filter(Boolean) as string[];
 
-const MAX_DESCRIPTION_CHARACTERS = 2048;
+const MAX_DESCRIPTION_PULL_REQUESTS = 20;
 
 export const releaseDescription = async ({
   previousSha,
   version,
-  maxCharacters = MAX_DESCRIPTION_CHARACTERS
+  maxPullRequests = MAX_DESCRIPTION_PULL_REQUESTS
 }: {
   previousSha: string;
   version: string;
-  maxCharacters?: number;
+  maxPullRequests?: number;
 }) => {
   let commits: ReleaseTrainCommit[] | undefined;
   if (previousSha) {
@@ -143,9 +143,8 @@ export const releaseDescription = async ({
     const { data } = await octokit.repos.getCommit({ ref: version, ...context.repo });
     commits = [data as unknown as ReleaseTrainCommit];
   }
-  return prNumbersOf(commits).reduce((output, prNumber, index) => {
-    if (output.endsWith('...')) return output;
-    const next = `${output}${index ? ', ' : ''}#${prNumber}`;
-    return next.length > maxCharacters ? `${output}...` : next;
-  }, '');
+  const prNumbers = prNumbersOf(commits);
+  const listed = prNumbers.slice(0, maxPullRequests);
+  const description = listed.map(prNumber => `#${prNumber}`).join(', ');
+  return prNumbers.length > listed.length ? `${description}...` : description;
 };

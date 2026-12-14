@@ -23331,11 +23331,11 @@ var getReleaseTrainCandidates = async ({
   };
 };
 var prNumbersOf = (commits) => commits.map(({ commit }) => commit.message.match(/\(#(\d+)\)/)?.[1]).filter(Boolean);
-var MAX_DESCRIPTION_CHARACTERS = 2048;
+var MAX_DESCRIPTION_PULL_REQUESTS = 20;
 var releaseDescription = async ({
   previousSha,
   version,
-  maxCharacters = MAX_DESCRIPTION_CHARACTERS
+  maxPullRequests = MAX_DESCRIPTION_PULL_REQUESTS
 }) => {
   let commits;
   if (previousSha) {
@@ -23355,12 +23355,10 @@ var releaseDescription = async ({
     const { data } = await octokit.repos.getCommit({ ref: version, ...context2.repo });
     commits = [data];
   }
-  return prNumbersOf(commits).reduce((output, prNumber, index) => {
-    if (output.endsWith("..."))
-      return output;
-    const next = `${output}${index ? ", " : ""}#${prNumber}`;
-    return next.length > maxCharacters ? `${output}...` : next;
-  }, "");
+  const prNumbers = prNumbersOf(commits);
+  const listed = prNumbers.slice(0, maxPullRequests);
+  const description = listed.map((prNumber) => `#${prNumber}`).join(", ");
+  return prNumbers.length > listed.length ? `${description}...` : description;
 };
 
 // src/release-train/release-train-comment.ts
@@ -23688,4 +23686,4 @@ var run = async () => {
 };
 run();
 
-//# debugId=02FA2C58053B31A664756E2164756E21
+//# debugId=C38EA29D7B3F121F64756E2164756E21
