@@ -7,6 +7,11 @@ on:
         description: The commit of the release train to mark. Leave empty for the latest deployment.
         required: false
         type: string
+      status:
+        description: How to record the release train. Defaults to the dispatch payload status.
+        required: false
+        type: string
+        default: ''
       message:
         description: The analysis request posted to the channel. Supports {sha}, {short_sha} and {repo}
         required: false
@@ -36,7 +41,7 @@ on:
 
 jobs:
   arrived:
-    if: github.event_name == 'workflow_dispatch' || github.event.client_payload.status == 'success'
+    if: inputs.status == 'success' || (inputs.status == '' && (github.event_name == 'workflow_dispatch' || github.event.client_payload.status == 'success'))
     runs-on: ${{ inputs.runner }}
     outputs:
       slack_channel: ${{ steps.mark.outputs.slack_channel }}
@@ -114,7 +119,7 @@ jobs:
           operation: dispatch
 
   crashed:
-    if: github.event.client_payload.status == 'failure'
+    if: inputs.status == 'failure' || (inputs.status == '' && github.event.client_payload.status == 'failure')
     runs-on: ${{ inputs.runner }}
     steps:
       - name: Mark crashed
@@ -125,7 +130,11 @@ jobs:
           CRASH_TEXT: ${{ inputs.crash_text }}
         with:
           script: |
-            const sha = process.env.CRASHED_SHA;
+            const sha = (process.env.CRASHED_SHA || '').trim();
+            if (!sha) {
+              core.setFailed('A commit sha is required to mark a release train crashed. Pass `sha`.');
+              return;
+            }
             const { data } = await github.rest.repos.listDeployments({
               environment: 'production',
               sha,
