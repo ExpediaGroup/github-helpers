@@ -355,7 +355,7 @@ Additionally, the following parameters can be used for additional control over t
 
 `release-train-send.yml` prepares the train, opens the channel and announces the departure in one job, then returns the state so the caller triggers its own pipeline. Pass `announcement` to replace the default departure message; it supports `{sha}`, `{short_sha}`, `{previous_sha}`, `{repo}`, `{passengers}` and `{changes}`. Because the departure is announced before the pipeline is triggered, a failed trigger does not undo the announcement. To announce only after the pipeline starts successfully, use `release-train-prepare.yml` and `release-train-depart.yml` with the trigger job between them.
 
-`release-train-complete.yml` marks the deployment arrived or crashed based on the dispatch payload, posts to the train channel, requests the analysis, dispatches the next train on arrival and archives the channel after `archive_delay_minutes`. Pass `message` as the analysis request, supporting `{sha}`, `{short_sha}` and `{repo}`, and `crash_text` to replace the default crash message.
+`release-train-complete.yml` marks the deployment arrived or crashed, posts to the train channel, requests the analysis, dispatches the next train on arrival and archives the channel after `archive_delay_minutes`. `status` takes `success` or `failure`; while it is empty the workflow reads the dispatch payload status. A `workflow_dispatch` caller passes `status: failure` to record a crash, and a crash requires `sha`. Pass `message` as the analysis request, supporting `{sha}`, `{short_sha}` and `{repo}`, and `crash_text` to replace the default crash message.
 
 ## Legal
 
