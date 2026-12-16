@@ -48,7 +48,7 @@ jobs:
     steps:
       - name: Mark arrived
         id: mark
-        uses: actions/github-script@v7
+        uses: actions/github-script@v7.1.0
         env:
           REQUESTED_SHA: ${{ inputs.sha }}
           MAX_TRAIN_DURATION_HOURS: ${{ inputs.max_train_duration_hours }}
@@ -96,7 +96,7 @@ jobs:
 
       - name: Post arrival
         if: steps.mark.outputs.slack_channel != ''
-        uses: ExpediaGroup/github-helpers/.github/actions/release-train@v1
+        uses: ExpediaGroup/github-helpers/.github/actions/release-train@v1.95.0
         with:
           operation: post
           slack_token: ${{ secrets.slack_token }}
@@ -105,7 +105,7 @@ jobs:
 
       - name: Request release analysis
         if: steps.mark.outputs.was_crashed != 'true' && steps.mark.outputs.slack_channel != ''
-        uses: ExpediaGroup/github-helpers/.github/actions/release-train@v1
+        uses: ExpediaGroup/github-helpers/.github/actions/release-train@v1.95.0
         with:
           operation: analysis
           slack_token: ${{ secrets.slack_token }}
@@ -114,7 +114,7 @@ jobs:
           analysis_prompt: ${{ inputs.message }}
 
       - name: Send next release train
-        uses: ExpediaGroup/github-helpers/.github/actions/release-train@v1
+        uses: ExpediaGroup/github-helpers/.github/actions/release-train@v1.95.0
         with:
           operation: dispatch
 
@@ -124,7 +124,7 @@ jobs:
     steps:
       - name: Mark crashed
         id: mark
-        uses: actions/github-script@v7
+        uses: actions/github-script@v7.1.0
         env:
           CRASHED_SHA: ${{ inputs.sha || github.event.client_payload.sha }}
           CRASH_TEXT: ${{ inputs.crash_text }}
@@ -164,7 +164,7 @@ jobs:
 
       - name: Post crash
         if: steps.mark.outputs.slack_channel != ''
-        uses: ExpediaGroup/github-helpers/.github/actions/release-train@v1
+        uses: ExpediaGroup/github-helpers/.github/actions/release-train@v1.95.0
         with:
           operation: post
           slack_token: ${{ secrets.slack_token }}
@@ -173,7 +173,7 @@ jobs:
 
       - name: Request release analysis
         if: inputs.message != '' && steps.mark.outputs.slack_channel != ''
-        uses: ExpediaGroup/github-helpers/.github/actions/release-train@v1
+        uses: ExpediaGroup/github-helpers/.github/actions/release-train@v1.95.0
         with:
           operation: analysis
           slack_token: ${{ secrets.slack_token }}
@@ -190,7 +190,7 @@ jobs:
         run: sleep $(( ${{ inputs.archive_delay_minutes }} * 60 ))
 
       - name: Archive release train channel
-        uses: ExpediaGroup/github-helpers/.github/actions/release-train@v1
+        uses: ExpediaGroup/github-helpers/.github/actions/release-train@v1.95.0
         with:
           operation: archive
           slack_token: ${{ secrets.slack_token }}
