@@ -29,6 +29,9 @@ export class NotifyPipelineComplete extends HelperInputs {
   declare sha?: string;
 }
 
+const supersededDescription = (latestSha: string) =>
+  `Finished. The pipeline stays with the newer deployment ${latestSha.slice(0, 7)}, which has not finished.`;
+
 export const notifyPipelineComplete = async ({
   context = DEFAULT_PIPELINE_STATUS,
   description = DEFAULT_PIPELINE_DESCRIPTION,
@@ -45,6 +48,26 @@ export const notifyPipelineComplete = async ({
   });
   const deployment_id = deployments.find(Boolean)?.id;
   if (!deployment_id) return;
+
+  if (sha && state === 'success') {
+    const {
+      data: [latest]
+    } = await octokit.repos.listDeployments({
+      environment,
+      per_page: 1,
+      ...githubContext.repo
+    });
+    if (latest && latest.id !== deployment_id) {
+      return octokit.repos.createDeploymentStatus({
+        environment,
+        deployment_id,
+        state: state as DeploymentState,
+        description: supersededDescription(latest.sha),
+        target_url,
+        ...githubContext.repo
+      });
+    }
+  }
   await octokit.repos.createDeploymentStatus({
     environment,
     deployment_id,

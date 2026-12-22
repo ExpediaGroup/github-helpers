@@ -284,4 +284,69 @@ describe('notify-pipeline-complete', () => {
       ...context.repo
     });
   });
+
+  describe('when a newer deployment exists', () => {
+    const mockDeployments = (own: { id: number; sha: string }, latest: { id: number; sha: string }) =>
+      (octokit.repos.listDeployments as unknown as Mock<any>).mockImplementation(async ({ sha }: { sha?: string }) => ({
+        data: [sha ? own : latest]
+      }));
+
+    it('should notify that the pipeline is clear when the sha has the latest deployment', async () => {
+      mockDeployments({ id: 456, sha: 'target sha' }, { id: 456, sha: 'target sha' });
+      await notifyPipelineComplete({ sha: 'target sha' });
+
+      expect(octokit.repos.listDeployments).toHaveBeenCalledWith({
+        environment: PRODUCTION_ENVIRONMENT,
+        per_page: 1,
+        ...context.repo
+      });
+      expect(octokit.repos.createDeploymentStatus).toHaveBeenCalledWith({
+        state: 'success',
+        environment: PRODUCTION_ENVIRONMENT,
+        deployment_id: 456,
+        description,
+        ...context.repo
+      });
+      expect(octokit.repos.createCommitStatus).toHaveBeenCalledTimes(3);
+    });
+
+    it('should mark only its own deployment on success', async () => {
+      mockDeployments({ id: 456, sha: 'target sha' }, { id: 789, sha: 'abcdef0123456789' });
+      await notifyPipelineComplete({ sha: 'target sha', merge_queue_enabled: 'true' });
+
+      expect(octokit.repos.createDeploymentStatus).toHaveBeenCalledTimes(1);
+      expect(octokit.repos.createDeploymentStatus).toHaveBeenCalledWith({
+        state: 'success',
+        environment: PRODUCTION_ENVIRONMENT,
+        deployment_id: 456,
+        description: 'Finished. The pipeline stays with the newer deployment abcdef0, which has not finished.',
+        ...context.repo
+      });
+      expect(octokit.repos.createCommitStatus).not.toHaveBeenCalled();
+      expect(octokit.pulls.list).not.toHaveBeenCalled();
+    });
+
+    it('should still report a failure on open pull requests', async () => {
+      mockDeployments({ id: 456, sha: 'target sha' }, { id: 789, sha: 'abcdef0123456789' });
+      await notifyPipelineComplete({ sha: 'target sha', state: 'failure' });
+
+      expect(octokit.repos.listDeployments).toHaveBeenCalledTimes(1);
+      expect(octokit.repos.createDeploymentStatus).toHaveBeenCalledWith({
+        state: 'failure',
+        environment: PRODUCTION_ENVIRONMENT,
+        deployment_id: 456,
+        description,
+        ...context.repo
+      });
+      expect(octokit.repos.createCommitStatus).toHaveBeenCalledTimes(3);
+    });
+
+    it('should not look up the latest deployment when no sha is provided', async () => {
+      mockDeployments({ id: 456, sha: 'target sha' }, { id: 789, sha: 'abcdef0123456789' });
+      await notifyPipelineComplete({});
+
+      expect(octokit.repos.listDeployments).toHaveBeenCalledTimes(1);
+      expect(octokit.repos.createCommitStatus).toHaveBeenCalledTimes(3);
+    });
+  });
 });

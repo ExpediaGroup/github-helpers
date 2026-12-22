@@ -5,30 +5,31 @@ import {
 } from "../main-jq9kgsp8.js";
 import {
   context
-} from "../main-nnwtk8w8.js";
+} from "../main-6y76shn5.js";
 import"../main-6sabwhac.js";
-import"../main-36vzaw22.js";
+import"../main-f5yyk58g.js";
 import {
   octokit
-} from "../main-fh8gy58w.js";
+} from "../main-xbrererw.js";
 import {
   getMergeQueueCommitHashes
-} from "../main-g4wfn82f.js";
-import"../main-00tcd9f5.js";
+} from "../main-tjdthdzg.js";
+import"../main-yrgete7h.js";
 import {
   require_bluebird
-} from "../main-es051p88.js";
+} from "../main-tp2xg35n.js";
 import {
   HelperInputs
 } from "../main-d5wrnkmf.js";
 import {
   __toESM
-} from "../main-syahy8j8.js";
+} from "../main-eemg3xgb.js";
 
 // src/helpers/notify-pipeline-complete.ts
 var import_bluebird = __toESM(require_bluebird(), 1);
 class NotifyPipelineComplete extends HelperInputs {
 }
+var supersededDescription = (latestSha) => `Finished. The pipeline stays with the newer deployment ${latestSha.slice(0, 7)}, which has not finished.`;
 var notifyPipelineComplete = async ({
   context: context2 = DEFAULT_PIPELINE_STATUS,
   description = DEFAULT_PIPELINE_DESCRIPTION,
@@ -46,6 +47,25 @@ var notifyPipelineComplete = async ({
   const deployment_id = deployments.find(Boolean)?.id;
   if (!deployment_id)
     return;
+  if (sha && state === "success") {
+    const {
+      data: [latest]
+    } = await octokit.repos.listDeployments({
+      environment,
+      per_page: 1,
+      ...context.repo
+    });
+    if (latest && latest.id !== deployment_id) {
+      return octokit.repos.createDeploymentStatus({
+        environment,
+        deployment_id,
+        state,
+        description: supersededDescription(latest.sha),
+        target_url,
+        ...context.repo
+      });
+    }
+  }
   await octokit.repos.createDeploymentStatus({
     environment,
     deployment_id,
@@ -85,4 +105,4 @@ export {
   notifyPipelineComplete
 };
 
-//# debugId=3185D1B530D6728564756E2164756E21
+//# debugId=C659124A39C98EBB64756E2164756E21
