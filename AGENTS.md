@@ -9,4 +9,6 @@ Do not include `src/types/generated.ts`, `dist/`, or `.github/actions/release-tr
 
 ## Validation
 
-Run `bun lint` and `bun format` before committing. Run `bun format-check`, `bun generate`, `bun tsc`, `bun test`, and `bun package` before opening a pull request.
+Run `bun lint` and `bun format` before committing. Run `bun tsc` and `bun test` before opening a pull request.
+
+Generation and packaging run in CI; run `bun generate` or `bun package` locally only when needed for debugging.
