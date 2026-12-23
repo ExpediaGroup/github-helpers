@@ -49,15 +49,7 @@ jobs:
         run: bun tsc
 
       - name: Run Lint
-        run: bun lint
-
-      - name: Validate Lint Results
-        run: |
-          if [[ $(git status --porcelain -- . ':(exclude)src/types/generated.ts') ]]; then
-            echo "Detected uncommitted changes after lint. Please run bun lint and commit the changes!"
-            git status --short
-            exit 1
-          fi
+        run: bun lint-check
 
       - name: Run Unit Tests
         run: bun test
