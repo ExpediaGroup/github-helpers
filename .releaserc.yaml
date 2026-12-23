@@ -13,6 +13,10 @@ plugins:
         - scope: no-release
           release: false
   - '@semantic-release/release-notes-generator'
+  - - '@semantic-release/git'
+    - assets:
+        - dist
+        - .github/actions/release-train/dist
   - '@semantic-release/github'
 branches:
   - main

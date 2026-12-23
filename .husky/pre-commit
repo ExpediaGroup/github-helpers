@@ -1,1 +1,1 @@
-bun generate && bun lint && bun format && bun package && git add .
+bun generate && bun lint && bun format && git add -- . ':(exclude)dist' ':(exclude).github/actions/release-train/dist'
