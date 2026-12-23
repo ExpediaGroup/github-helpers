@@ -1,0 +1,4 @@
+# AGENTS.md
+
+@README.md
+@CONTRIBUTING.md

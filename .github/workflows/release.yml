@@ -11,6 +11,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.GH_PERSONAL_ACCESS_TOKEN }}
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -20,7 +22,16 @@ jobs:
       - name: Install
         run: bun install
 
+      - name: Generate Helper Inputs
+        run: bun generate
+
+      - name: Package
+        run: bun package
+
       - name: Semantic Release
         uses: cycjimmy/semantic-release-action@v8.1.4
+        with:
+          extra_plugins: |
+            @semantic-release/git
         env:
           GITHUB_TOKEN: ${{ secrets.GH_PERSONAL_ACCESS_TOKEN }}
