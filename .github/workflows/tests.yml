@@ -42,6 +42,9 @@ jobs:
       - name: Run Prettier
         run: bun format-check
 
+      - name: Generate Helper Inputs
+        run: bun generate
+
       - name: Type Check
         run: bun tsc
 
@@ -50,7 +53,7 @@ jobs:
 
       - name: Validate Lint Results
         run: |
-          if [[ $(git status --porcelain) ]]; then
+          if [[ $(git status --porcelain -- . ':(exclude)src/types/generated.ts') ]]; then
             echo "Detected uncommitted changes after lint. Please run bun lint and commit the changes!"
             git status --short
             exit 1

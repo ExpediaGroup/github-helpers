@@ -22,6 +22,9 @@ jobs:
       - name: Install
         run: bun install
 
+      - name: Generate Helper Inputs
+        run: bun generate
+
       - name: Package
         run: bun package
 
