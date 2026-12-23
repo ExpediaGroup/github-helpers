@@ -29,7 +29,6 @@
     "@types/lodash.uniq": "4.5.9",
     "@types/micromatch": "4.0.10",
     "eslint": "10.10.0",
-    "husky": "9.1.7",
     "plop": "4.0.5",
     "prettier": "3.9.6",
     "typescript": "6.0.3",
@@ -43,7 +42,6 @@
     "lint": "eslint --quiet --fix ./**/*.ts src/**/*.ts test/**/*.ts",
     "prepackage": "rm -rf dist/ .github/actions/release-train/dist/",
     "package": "bun build src/main.ts src/helpers/*.ts --outdir dist/ --root src --target node --sourcemap=external --splitting && bun build src/release-train/release-train-action.ts --outdir .github/actions/release-train/dist --target node --sourcemap=external",
-    "prepare": "husky",
     "setup": "./scripts/dev-setup.sh",
     "test": "bun test"
   }

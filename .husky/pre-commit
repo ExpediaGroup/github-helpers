@@ -1,1 +1,0 @@
-bun lint && bun format && git add -- . ':(exclude)dist' ':(exclude).github/actions/release-train/dist' ':(exclude)src/types/generated.ts'
