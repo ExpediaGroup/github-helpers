@@ -10,7 +10,7 @@ import {
 } from "../main-fh8gy58w.js";
 import {
   getCoreMemberLogins
-} from "../main-bxmmkx3a.js";
+} from "../main-h1wv1hcp.js";
 import {
   notifyUser
 } from "../main-cpz0em1f.js";

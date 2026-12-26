@@ -199,7 +199,7 @@ var require_path_exists = __commonJS(function(exports, module) {
   };
 });
 
-// node_modules/codeowners-utils/node_modules/find-up/index.js
+// node_modules/find-up/index.js
 var require_find_up = __commonJS(function(exports, module) {
   var path = __require("path");
   var locatePath = require_locate_path();
@@ -750,7 +750,7 @@ var require_path_key = __commonJS(function(exports, module) {
   module.exports.default = pathKey;
 });
 
-// node_modules/codeowners-utils/node_modules/cross-spawn/lib/util/resolveCommand.js
+// node_modules/cross-spawn/lib/util/resolveCommand.js
 var require_resolveCommand = __commonJS(function(exports, module) {
   var path = __require("path");
   var which = require_which();
@@ -787,7 +787,7 @@ var require_resolveCommand = __commonJS(function(exports, module) {
   module.exports = resolveCommand;
 });
 
-// node_modules/codeowners-utils/node_modules/cross-spawn/lib/util/escape.js
+// node_modules/cross-spawn/lib/util/escape.js
 var require_escape = __commonJS(function(exports, module) {
   var metaCharsRegExp = /([()\][%!^"`<>&|;, *?])/g;
   function escapeCommand(arg) {
@@ -831,7 +831,7 @@ var require_shebang_command = __commonJS(function(exports, module) {
   };
 });
 
-// node_modules/codeowners-utils/node_modules/cross-spawn/lib/util/readShebang.js
+// node_modules/cross-spawn/lib/util/readShebang.js
 var require_readShebang = __commonJS(function(exports, module) {
   var fs = __require("fs");
   var shebangCommand = require_shebang_command();
@@ -849,7 +849,7 @@ var require_readShebang = __commonJS(function(exports, module) {
   module.exports = readShebang;
 });
 
-// node_modules/codeowners-utils/node_modules/cross-spawn/lib/parse.js
+// node_modules/cross-spawn/lib/parse.js
 var require_parse = __commonJS(function(exports, module) {
   var path = __require("path");
   var resolveCommand = require_resolveCommand();
@@ -908,7 +908,7 @@ var require_parse = __commonJS(function(exports, module) {
   module.exports = parse;
 });
 
-// node_modules/codeowners-utils/node_modules/cross-spawn/lib/enoent.js
+// node_modules/cross-spawn/lib/enoent.js
 var require_enoent = __commonJS(function(exports, module) {
   var isWin = process.platform === "win32";
   function notFoundError(original, syscall) {
@@ -955,7 +955,7 @@ var require_enoent = __commonJS(function(exports, module) {
   };
 });
 
-// node_modules/codeowners-utils/node_modules/cross-spawn/index.js
+// node_modules/cross-spawn/index.js
 var require_cross_spawn = __commonJS(function(exports, module) {
   var cp = __require("child_process");
   var parse = require_parse();
@@ -1160,4 +1160,4 @@ var getCodeOwnersFromEntries = (codeOwnersEntries) => {
 
 export { paginateMembersInOrg, getCoreMemberLogins, getRequiredCodeOwnersEntries };
 
-//# debugId=CCCBF9DB71D447FE64756E2164756E21
+//# debugId=2F0EB715D3CE4A0964756E2164756E21
