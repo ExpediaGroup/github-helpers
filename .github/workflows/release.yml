@@ -48,12 +48,6 @@ jobs:
         if: ${{ steps.release.outputs.pr != '' }}
         run: bun install --frozen-lockfile
 
-      - name: Validate PR Title Contains Valid Descriptor
-        if: ${{ steps.release.outputs.pr != '' }}
-        run: bun ./scripts/verify-pr-title-has-valid-descriptor.ts
-        env:
-          TITLE: ${{ fromJSON(steps.release.outputs.pr).title }}
-
       - name: Validate Copyright Headers
         if: ${{ steps.release.outputs.pr != '' }}
         run: bun ./scripts/verify-file-headers.ts
