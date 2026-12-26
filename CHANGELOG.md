@@ -2,10 +2,9 @@
 
 ## [1.95.3](https://github.com/ExpediaGroup/github-helpers/compare/v1.95.2...v1.95.3) (2026-12-26)
 
-
 ### Bug Fixes
 
-* **repo:** skip release-only title validation ([#841](https://github.com/ExpediaGroup/github-helpers/issues/841)) ([b1d9144](https://github.com/ExpediaGroup/github-helpers/commit/b1d914403d7459c17ddf691b4f25544099adf46b))
+- **repo:** skip release-only title validation ([#841](https://github.com/ExpediaGroup/github-helpers/issues/841)) ([b1d9144](https://github.com/ExpediaGroup/github-helpers/commit/b1d914403d7459c17ddf691b4f25544099adf46b))
 
 ## [1.95.2](https://github.com/ExpediaGroup/github-helpers/compare/v1.95.1...v1.95.2) (2026-12-26)
 
