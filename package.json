@@ -28,19 +28,19 @@
     "@types/lodash.union": "4.6.9",
     "@types/lodash.uniq": "4.5.9",
     "@types/micromatch": "4.0.10",
-    "eslint": "10.10.0",
     "husky": "9.1.7",
+    "oxlint": "1.99.0",
     "plop": "4.0.5",
     "prettier": "3.9.6",
-    "typescript": "6.0.3",
-    "typescript-eslint": "8.69.0"
+    "tsrs": "7.1.0",
+    "typescript": "7.1.2"
   },
   "scripts": {
     "create-helper": "plop helper --force",
     "format": "prettier --write .",
     "format-check": "prettier --check .",
     "generate": "bun scripts/generate-helper-inputs.ts",
-    "lint": "eslint --quiet --fix ./**/*.ts src/**/*.ts test/**/*.ts",
+    "lint": "oxlint --type-aware --fix .",
     "prepackage": "rm -rf dist/ .github/actions/release-train/dist/",
     "package": "bun build src/main.ts src/helpers/*.ts --outdir dist/ --root src --target node --sourcemap=external --splitting && bun build src/release-train/release-train-action.ts --outdir .github/actions/release-train/dist --target node --sourcemap=external",
     "prepare": "husky",
