@@ -14,7 +14,6 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.ref }}
           repository: ${{ github.event.pull_request.head.repo.full_name }}
-          token: ${{ secrets.GH_PERSONAL_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
 
       - name: Validate package.json
         uses: ExpediaGroup/package-json-validator@v1
@@ -43,27 +42,17 @@ jobs:
       - name: Run Prettier
         run: bun format-check
 
+      - name: Generate Helper Inputs
+        run: bun generate
+
       - name: Type Check
         run: bun tsc
 
       - name: Run Lint
-        run: bun lint
+        run: bun lint-check
 
       - name: Run Unit Tests
         run: bun test
 
       - name: Package
         run: bun package
-
-      - name: Compare the expected and actual dist/ directories
-        run: |
-          if [[ $(git status --porcelain) ]]; then
-            echo "Detected uncommitted changes after build. Please run bun package and commit the changes!"
-            git status
-            git config user.name "${{ github.actor }}"
-            git config user.email "${{ github.actor }}@users.noreply.github.com"
-            git add .
-            git commit -m "chore: committing generated dist" --no-verify
-            git push
-            exit 1
-          fi

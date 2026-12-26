@@ -13,6 +13,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Package
+        uses: ./.github/actions/package
+
       - uses: ./
         id: is-user-in-team
         with:

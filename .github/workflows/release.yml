@@ -6,21 +6,117 @@ on:
 
 jobs:
   release:
-    name: Release
+    name: Release Please
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      statuses: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      major: ${{ steps.release.outputs.major }}
     steps:
-      - name: Checkout
+      - name: Release Please
+        id: release
+        uses: googleapis/release-please-action@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Checkout Release PR
+        if: ${{ steps.release.outputs.pr != '' }}
         uses: actions/checkout@v7
+        with:
+          ref: ${{ fromJSON(steps.release.outputs.pr).headBranchName }}
+
+      - name: Validate package.json
+        if: ${{ steps.release.outputs.pr != '' }}
+        uses: ExpediaGroup/package-json-validator@v1
+        with:
+          rules: ranges
+          dependency-types: |
+            dependencies
+            devDependencies
 
       - name: Setup Bun
+        if: ${{ steps.release.outputs.pr != '' }}
         uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
 
-      - name: Install
-        run: bun install
+      - name: Install Dependencies
+        if: ${{ steps.release.outputs.pr != '' }}
+        run: bun install --frozen-lockfile
 
-      - name: Semantic Release
-        uses: cycjimmy/semantic-release-action@v8.1.4
+      - name: Validate PR Title Contains Valid Descriptor
+        if: ${{ steps.release.outputs.pr != '' }}
+        run: bun ./scripts/verify-pr-title-has-valid-descriptor.ts
         env:
-          GITHUB_TOKEN: ${{ secrets.GH_PERSONAL_ACCESS_TOKEN }}
+          TITLE: ${{ fromJSON(steps.release.outputs.pr).title }}
+
+      - name: Validate Copyright Headers
+        if: ${{ steps.release.outputs.pr != '' }}
+        run: bun ./scripts/verify-file-headers.ts
+
+      - name: Run Prettier
+        if: ${{ steps.release.outputs.pr != '' }}
+        run: bun format-check
+
+      - name: Generate Helper Inputs
+        if: ${{ steps.release.outputs.pr != '' }}
+        run: bun generate
+
+      - name: Type Check
+        if: ${{ steps.release.outputs.pr != '' }}
+        run: bun tsc
+
+      - name: Run Lint
+        if: ${{ steps.release.outputs.pr != '' }}
+        run: bun lint-check
+
+      - name: Run Unit Tests
+        if: ${{ steps.release.outputs.pr != '' }}
+        run: bun test
+
+      - name: Package
+        if: ${{ steps.release.outputs.pr != '' }}
+        run: bun package
+
+      - name: Commit Generated Files
+        if: ${{ steps.release.outputs.pr != '' }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add src/types/generated.ts dist .github/actions/release-train/dist
+          if ! git diff --cached --quiet; then
+            git commit -m 'chore: generate action files'
+            git push
+          fi
+
+      - name: Set Required Status
+        if: ${{ steps.release.outputs.pr != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          gh api --method POST "repos/${{ github.repository }}/statuses/${sha}" \
+            -f context='Build and Test' \
+            -f state=success \
+            -f description='Release PR validation passed' \
+            -f target_url='${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}'
+
+  publish:
+    name: Publish Major Tag
+    needs: release
+    if: needs.release.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Update Major Version
+        run: |
+          git tag -f "v${{ needs.release.outputs.major }}"
+          git push -f origin "v${{ needs.release.outputs.major }}"

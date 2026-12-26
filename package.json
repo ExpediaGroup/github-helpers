@@ -28,7 +28,6 @@
     "@types/lodash.union": "4.6.9",
     "@types/lodash.uniq": "4.5.9",
     "@types/micromatch": "4.0.10",
-    "husky": "9.1.7",
     "oxlint": "1.99.0",
     "plop": "4.0.5",
     "prettier": "3.9.6",
@@ -41,9 +40,9 @@
     "format-check": "prettier --check .",
     "generate": "bun scripts/generate-helper-inputs.ts",
     "lint": "oxlint --type-aware --fix .",
+    "lint-check": "oxlint --type-aware .",
     "prepackage": "rm -rf dist/ .github/actions/release-train/dist/",
     "package": "bun build src/main.ts src/helpers/*.ts --outdir dist/ --root src --target node --sourcemap=external --splitting && bun build src/release-train/release-train-action.ts --outdir .github/actions/release-train/dist --target node --sourcemap=external",
-    "prepare": "husky",
     "setup": "./scripts/dev-setup.sh",
     "test": "bun test"
   }

@@ -13,6 +13,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Package
+        uses: ./.github/actions/package
+
       - uses: ./
         with:
           helper: reopen-pr
