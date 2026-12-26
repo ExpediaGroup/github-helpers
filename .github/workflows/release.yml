@@ -60,7 +60,7 @@ jobs:
 
       - name: Run Prettier
         if: ${{ steps.release.outputs.pr != '' }}
-        run: bun format-check
+        run: bun format
 
       - name: Generate Helper Inputs
         if: ${{ steps.release.outputs.pr != '' }}
@@ -87,9 +87,9 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add src/types/generated.ts dist .github/actions/release-train/dist
+          git add CHANGELOG.md version.txt src/types/generated.ts dist .github/actions/release-train/dist
           if ! git diff --cached --quiet; then
-            git commit -m 'chore: generate action files'
+            git commit -m 'chore: generate release files'
             git push
           fi
 
