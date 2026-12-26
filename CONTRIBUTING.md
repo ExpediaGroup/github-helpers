@@ -69,5 +69,3 @@ One (human) reviewer will need to sign off on your Pull Request before it can be
 ### 10. Release
 
 After your change is merged, release-please creates or updates a release pull request containing the changelog, version, generated helper input types, and action distributions. Review and merge that pull request to create the GitHub release and update the major action tag. The workflow uses the built-in `GITHUB_TOKEN` and does not require a personal access token.
-
-To publish the release to the Github Marketplace, follow [these instructions](https://docs.github.com/en/actions/creating-actions/publishing-actions-in-github-marketplace).
