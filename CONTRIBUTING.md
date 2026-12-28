@@ -36,9 +36,9 @@ bun create-helper
 
 All functions must be tested with a unit test. Please follow the existing convention of one exported function per file with a corresponding file to test it. Run tests using `bun test`.
 
-There are also integration tests present in the [workflow](./.github/workflows) directory, which will actually run each Github Action using the code from this repository. This allows you to test your changes right within the pull request you make.
+There is also an integration smoke test in [set-commit-status.yml](./.github/workflows/set-commit-status.yml), which runs the action against the GitHub API using the code from the pull request. This verifies packaging, helper dispatch, and authentication end to end.
 
-Unfortunately, Github Action projects cannot be run locally. You must rely on the unit and integration tests to run your code.
+Unfortunately, Github Action projects cannot be run locally. You must rely on unit tests and the integration smoke test to run your code.
 
 ### 6. Check code style
 
