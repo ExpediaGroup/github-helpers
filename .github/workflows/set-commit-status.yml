@@ -10,6 +10,9 @@ on:
 
 jobs:
   test:
+    permissions:
+      contents: read
+      statuses: write
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

@@ -27,11 +27,6 @@ export default plop => {
         templateFile: 'templates/test.hbs'
       },
       {
-        type: 'add',
-        path: '.github/workflows/{{ helper }}.yml',
-        templateFile: 'templates/workflow.hbs'
-      },
-      {
         type: 'modify',
         path: 'README.md',
         pattern: /Each of the following helpers are defined in a file of the same name in `src\/helpers`:/g,

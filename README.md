@@ -46,35 +46,35 @@ with:
 
 Each of the following helpers are defined in a file of the same name in `src/helpers`:
 
-### [create-batched-commit-message](.github/workflows/create-batched-commit-message.yml)
+### [create-batched-commit-message](src/helpers/create-batched-commit-message.ts)
 
 - Generates a combined description for multiple commits in a push event
 
-### [get-email-on-user-profile](.github/workflows/get-email-on-user-profile.yml)
+### [get-email-on-user-profile](src/helpers/get-email-on-user-profile.ts)
 
 - Retrieves a user&#x27;s github email with optional regex verification
 
-### [get-merge-queue-position](.github/workflows/get-merge-queue-position.yml)
+### [get-merge-queue-position](src/helpers/get-merge-queue-position.ts)
 
 - Returns the current position of a given PR in the GitHub merge queue
 
-### [are-reviewers-required](.github/workflows/are-reviewers-required.yml)
+### [are-reviewers-required](src/helpers/are-reviewers-required.ts)
 
 - Returns true if all teams specified are requested for review on a pull request
 
-### [add-labels](.github/workflows/add-labels.yml)
+### [add-labels](src/helpers/add-labels.ts)
 
 - Adds one or more labels to a PR
 
-### [add-late-review-label](.github/workflows/add-late-review-label.yml)
+### [add-late-review-label](src/helpers/add-late-review-label.ts)
 
 - Adds a `LATE REVIEW` label to all PRs that are open and waiting for review for over a certain number of days
 
-### [add-pr-approval-label](.github/workflows/add-pr-approval-label.yml)
+### [add-pr-approval-label](src/helpers/add-pr-approval-label.ts)
 
 - Upon PR review, adds a `CORE APPROVED` label if the reviewer is a part of the provided Github team, otherwise adds the `PEER APPROVED` label
 
-### [approvals-satisfied](.github/workflows/approvals-satisfied.yml)
+### [approvals-satisfied](src/helpers/approvals-satisfied.ts)
 
 - Returns `true` if the PR has been approved by the specified GitHub team(s) or user(s) and `false` otherwise
 - If GitHub teams are omitted, uses `CODEOWNERS` to determine teams and/or users to use.
@@ -82,18 +82,18 @@ Each of the following helpers are defined in a file of the same name in `src/hel
     - example: `/path/foo @user1 @user2,/path/bar @user3`
 - Note: If you are providing teams in input, full team name is NOT needed. i.e. `team-name` works and `org/team-name` is NOT needed
 
-### [approve-pr](.github/workflows/approve-pr.yml)
+### [approve-pr](src/helpers/approve-pr.ts)
 
 - Approves a PR
 
-### [assign-pr-reviewers](.github/workflows/assign-pr-reviewers.yml)
+### [assign-pr-reviewers](src/helpers/assign-pr-reviewers.ts)
 
 - Randomly assigns members of the specified GitHub team(s) to review a PR.
 - If GitHub teams are omitted, uses `CODEOWNERS.md` to determine teams to use
 - If `login` is provided, it does nothing if that user is already part of the team
 - You can also pass a `slack_webhook_url` to notify the assignees that they are assigned to the PR!
 
-### [~~check-merge-safety~~](.github/workflows/check-merge-safety.yml) (DEPRECATED)
+### [~~check-merge-safety~~](src/helpers/check-merge-safety.ts) (DEPRECATED)
 
 > **Deprecated:** This helper is deprecated. Please use [GitHub's native merge queue](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue) instead.
 
@@ -201,11 +201,11 @@ Example workflow integration:
     match_comment_paths: 'true'
 ````
 
-### [close-pr](.github/workflows/close-pr.yml)
+### [close-pr](src/helpers/close-pr.ts)
 
 - Closes a pull request in your current repo or in another repo.
 
-### [create-pr](.github/workflows/create-pr.yml)
+### [create-pr](src/helpers/create-pr.ts)
 
 - Opens a pull request.
 - Can create a new branch and commit changes
@@ -220,31 +220,31 @@ Example workflow integration:
 |        head         |        Head ref to initiate pull request from. If branch_name is provided it'll be the value of head        |          N/A          |    ❌    |
 | return_full_payload |             Return full payload from GitHub rather than a trimmed-down version of the response              |          N/A          |    ❌    |
 
-### [check-pr-title](.github/workflows/check-pr-title.yml)
+### [check-pr-title](src/helpers/check-pr-title.ts)
 
 - Checks whether PR title matches a certain regular expression
 
-### [create-pr-comment](.github/workflows/create-pr-comment.yml)
+### [create-pr-comment](src/helpers/create-pr-comment.ts)
 
 - Comments on a pull request or other issue in your current repo or in another repo
 
-### [delete-stale-branches](.github/workflows/delete-stale-branches.yml)
+### [delete-stale-branches](src/helpers/delete-stale-branches.ts)
 
 - Deletes all of a repository's unprotected branches not associated with an open PR and which have been inactive for a certain number of days
 
-### [delete-deployment](.github/workflows/deployments.yml#L53)
+### [delete-deployment](src/helpers/delete-deployment.ts)
 
 - Deletes a Github [deployment](https://docs.github.com/en/rest/reference/repos#deployments) and [environment](https://docs.github.com/en/actions/deployment/targeting-different-environments/using-environments-for-deployment#about-environments)
 
-### [filter-paths](.github/workflows/filter-paths.yml)
+### [filter-paths](src/helpers/filter-paths.ts)
 
 - Returns `true` if specified file paths have changed for a PR, and `false` otherwise
 
-### [generate-matrix](.github/workflows/generate-matrix.yml)
+### [generate-matrix](src/helpers/generate-matrix.ts)
 
 - Returns a job matrix JSON for dynamically running workflows
 
-### [generate-path-matrix](.github/workflows/generate-path-matrix.yml)
+### [generate-path-matrix](src/helpers/generate-path-matrix.ts)
 
 - Returns a job matrix JSON for dynamically running workflows only for changed file paths
 - Can be used to parallelize similar jobs, which can be useful in a monorepo environment. More information on matrix strategies can be found [here](https://docs.github.com/en/actions/learn-github-actions/workflow-syntax-for-github-actions#jobsjob_idstrategymatrix)
@@ -263,34 +263,34 @@ Additionally, the following parameters can be used for additional control over t
 - `paths_no_filter` defines paths that should be included in the matrix regardless of if they've been modified
 - `batches` defines a fixed number of matrix jobs to run for the workflow
 
-### [get-changed-files](.github/workflows/get-changed-files.yml)
+### [get-changed-files](src/helpers/get-changed-files.ts)
 
 - Returns a comma-separated list of changed files for a PR
 - Include the regular expression parameter 'pattern' to add a filter, it will return any filepath that matches.
 
-### [initiate-deployment](.github/workflows/deployments.yml#L12)
+### [initiate-deployment](src/helpers/initiate-deployment.ts)
 
 - Creates a new in-progress Github "deployment" for a commit. More information on Github deployment events can be found [here](https://docs.github.com/en/rest/reference/repos#deployments)
 - Pass `payload` as a JSON string to store data on the deployment at creation time, which can be read back later from the deployment (e.g. via `listDeployments`).
     - example: `payload: '{"id":"abc123"}'`
 
-### [is-user-core-member](.github/workflows/is-user-core-member.yml)
+### [is-user-core-member](src/helpers/is-user-core-member.ts)
 
 - Checks if a specified GitHub user is a core member for a given pull request.
 - The parameter `codeowners_overrides` can be used to override entries from `CODEOWNERS`. It is a string formatted as comma-separated list of lines in [the `CODEOWNERS` syntax](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners#codeowners-syntax). Exact pattern matches in CODEOWNERS will be replaced. Unmatched patterns will be appended.
     - example: `/path/foo @user1 @user2,/path/bar @user3`
 
-### [is-user-in-team](.github/workflows/is-user-in-team.yml)
+### [is-user-in-team](src/helpers/is-user-in-team.ts)
 
 - Checks if the specifed GitHub user exists within an organization team
 
-### [manage-issue-due-dates](.github/workflows/manage-issue-due-dates.yml)
+### [manage-issue-due-dates](src/helpers/manage-issue-due-dates.ts)
 
 - Adds a comment listing the due date (based on SLA guidelines) to issues with a priority label attached
 - Adds a &#x27;due soon&#x27; label to issues with a priority label that will become overdue in 7 days
 - Adds an &#x27;overdue&#x27; label to issues with a priority label that are overdue
 
-### [~~manage-merge-queue~~](.github/workflows/manage-merge-queue.yml) (DEPRECATED)
+### [~~manage-merge-queue~~](src/helpers/manage-merge-queue.ts) (DEPRECATED)
 
 > **Deprecated:** This helper is deprecated. Please use [GitHub's native merge queue](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue) instead.
 
@@ -303,46 +303,46 @@ Additionally, the following parameters can be used for additional control over t
 - You can also pass `login` and `slack_webhook_url` to notify the PR author when they are in the 1st position of the merge queue.
 - Passing `skip_auto_merge: true` changes the default behaviour of automatically enabling auto-merge for PRs from the merge queue. In such case auto-merging should be enabled manually on individual PRs. It can be useful to avoid unattended deployments in case of CICD pipelines which are not fully prepared for continuous deployment.
 
-### [notify-pipeline-complete](.github/workflows/notify-pipeline-complete.yml)
+### [notify-pipeline-complete](src/helpers/notify-pipeline-complete.ts)
 
 - Sets a "pipeline" commit status to green for all open PRs
 - Pass `state` (e.g. `failure`) to report a state other than `success` on the deployment and commit statuses. Defaults to `success`.
 - Pass `sha` to mark the deployment for that commit instead of the newest deployment in the environment. Commit statuses are still set on open PRs (or merge queue commits when `merge_queue_enabled` is `true`).
 
-### [prepare-queued-pr-for-merge](.github/workflows/prepare-queued-pr-for-merge.yml)
+### [prepare-queued-pr-for-merge](src/helpers/prepare-queued-pr-for-merge.ts)
 
 - Merges the default branch into the pull request that has the `QUEUED FOR MERGE #1` label
 
-### [remove-label](.github/workflows/remove-label.yml)
+### [remove-label](src/helpers/remove-label.ts)
 
 - Removes a label from a PR
 
-### [remove-pr-from-merge-queue](.github/workflows/remove-pr-from-merge-queue.yml)
+### [remove-pr-from-merge-queue](src/helpers/remove-pr-from-merge-queue.ts)
 
 - Removes a PR from the merge queue if it has a stale failing status check. A PR check is considered stale if it is older than the provided number of `seconds`.
 
-### [reopen-pr](.github/workflows/reopen-pr.yml)
+### [reopen-pr](src/helpers/reopen-pr.ts)
 
 - Reopens a pull request in your current repo or in another repo.
 
-### [rerun-pr-checks](.github/workflows/rerun-pr-checks.yml)
+### [rerun-pr-checks](src/helpers/rerun-pr-checks.ts)
 
 - Reruns all of the latest workflow checks on a pull request (helpful if they were cancelled for some reason, either manually or due to rate limiting, for example).
 
-### [set-commit-status](.github/workflows/set-commit-status.yml)
+### [set-commit-status](src/helpers/set-commit-status.ts)
 
 - Sets a [commit status](https://github.blog/2012-09-04-commit-status-api/)
 - You can pass in `skip_if_already_set: true` if you'd like to skip setting a status if it's already been set on the commit by a workflow
 
-### [set-deployment-status](.github/workflows/deployments.yml#L31)
+### [set-deployment-status](src/helpers/set-deployment-status.ts)
 
 - Updates a Github [deployment status](https://docs.github.com/en/rest/reference/repos#deployments)
 
-### [set-latest-pipeline-status](.github/workflows/set-latest-pipeline-status.yml)
+### [set-latest-pipeline-status](src/helpers/set-latest-pipeline-status.ts)
 
 - Determines whether the pipeline is clear for a PR. This means it will set the "pipeline" commit status to `pending` if there is an in-progress production deployment for the repo, and `success` otherwise.
 
-### [update-check-result](.github/workflows/update-check-result.yml)
+### [update-check-result](src/helpers/update-check-result.ts)
 
 -
 - Updates the result of a previous PR check tied to a commit status.
