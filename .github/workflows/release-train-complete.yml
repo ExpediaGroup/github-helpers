@@ -48,7 +48,7 @@ jobs:
     steps:
       - name: Mark arrived
         id: mark
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           REQUESTED_SHA: ${{ inputs.sha }}
           MAX_TRAIN_DURATION_HOURS: ${{ inputs.max_train_duration_hours }}
@@ -124,7 +124,7 @@ jobs:
     steps:
       - name: Mark crashed
         id: mark
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           CRASHED_SHA: ${{ inputs.sha || github.event.client_payload.sha }}
           CRASH_TEXT: ${{ inputs.crash_text }}
